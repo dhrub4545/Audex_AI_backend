@@ -8,7 +8,7 @@ const { auth, optionalAuth } = require('../middleware/auth');
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
-const { getRawData, getRankCategory, getSubscriptionTiers, saveSubscriptionTiers } = require('../services/rankStorage');
+const { getRawData, getRankCategory, getSubscriptionTiers, saveSubscriptionTiers, invalidateRawDataCache } = require('../services/rankStorage');
 const { runDailyRankingPipeline } = require('../services/dailyRankingPipeline');
 const { syncSubscriptionTiers, isDiscontinuedModel, getModelRecencyScore } = require('../services/subscriptionTierSync');
 
@@ -24,14 +24,33 @@ function round2(val) {
   return Math.round(Number(val) * 100) / 100;
 }
 
-// High-performance mtime-cached raw_data.json parser (avoids repeated synchronous 22MB disk reads)
+// High-performance in-memory raw data cache (hydrated from MongoDB-backed getRawData or disk fallback)
 let _cachedRawData = null;
 let _cachedRawDataMtime = 0;
+let _cachedRawDataFetchedAt = null;
+let _formattedRawDataCache = { fetchedAt: null, payload: null };
+
+function syncInMemoryRawData(rawData) {
+  if (!rawData) return;
+  const nextFetchedAt = rawData.fetched_at_utc || null;
+  if (_cachedRawData !== rawData || (_cachedRawDataFetchedAt && nextFetchedAt && _cachedRawDataFetchedAt !== nextFetchedAt)) {
+    const changed = nextFetchedAt !== _cachedRawDataFetchedAt;
+    _cachedRawData = rawData;
+    _cachedRawDataFetchedAt = nextFetchedAt;
+    if (changed) {
+      rankCategoryMemoryCache.clear();
+      _formattedRawDataCache = { fetchedAt: null, payload: null };
+    }
+  }
+}
 
 function getFastRawData() {
+  if (_cachedRawData && _cachedRawDataFetchedAt) {
+    return _cachedRawData;
+  }
   const rawPath = path.join(__dirname, '../data/raw_data.json');
   try {
-    if (!fs.existsSync(rawPath)) return null;
+    if (!fs.existsSync(rawPath)) return _cachedRawData || null;
     const stat = fs.statSync(rawPath);
     if (_cachedRawData && _cachedRawDataMtime === stat.mtimeMs) {
       return _cachedRawData;
@@ -39,6 +58,7 @@ function getFastRawData() {
     const rawContent = fs.readFileSync(rawPath, 'utf8');
     _cachedRawData = JSON.parse(rawContent);
     _cachedRawDataMtime = stat.mtimeMs;
+    _cachedRawDataFetchedAt = _cachedRawData?.fetched_at_utc || null;
     return _cachedRawData;
   } catch (_) {
     return _cachedRawData || null;
@@ -48,6 +68,12 @@ function getFastRawData() {
 function invalidateFastRawData() {
   _cachedRawData = null;
   _cachedRawDataMtime = 0;
+  _cachedRawDataFetchedAt = null;
+  _formattedRawDataCache = { fetchedAt: null, payload: null };
+  if (typeof rankCategoryMemoryCache !== 'undefined' && rankCategoryMemoryCache.clear) {
+    rankCategoryMemoryCache.clear();
+  }
+  invalidateRawDataCache();
 }
 
 // Multi-tier model cache for high performance (L1 Memory + L2 Redis)
@@ -60,8 +86,9 @@ async function getCachedAllModels() {
       } catch (_) {}
     }
     try {
-      const raw = getFastRawData();
+      const raw = (await getRawData()) || getFastRawData();
       if (raw) {
+        syncInMemoryRawData(raw);
         const sources = raw.sources || {};
         const llms = Array.isArray(sources.llms) ? sources.llms : (sources.llms?.data || []);
         if (llms && llms.length > 0) {
@@ -1941,29 +1968,48 @@ router.post('/audit-recommendation', async (req, res) => {
 // Concurrency lock and rate-limiter for background live scraping pipeline
 let autoSyncPromise = null;
 let lastAutoSyncAt = 0;
+let lastAutoSyncAttemptAt = 0;
+const AUTO_SYNC_INTERVAL_MS = 60 * 60 * 1000; // 1 hour freshness threshold
+const SERVERLESS_FALLBACK_SYNC_MS = 6 * 60 * 60 * 1000; // 6 hour backup threshold on Vercel if cron missed
+const MANUAL_REFRESH_COOLDOWN_MS = 5 * 60 * 1000; // 5 min cooldown for public ?refresh=true requests
+const AUTO_SYNC_RETRY_COOLDOWN_MS = 15 * 60 * 1000; // 15 min throttle between automatic attempts
 
-async function triggerLivePipelineAutoSync(force = false) {
+async function invalidateAllMarketCaches() {
+  invalidateFastRawData();
+  await cache.del('audex:raw_data');
+  await cache.del('audex:analysis:raw_data');
+  await cache.del('audex:models:all_docs');
+  await cache.del('audex:models:list');
+  await cache.del('audex:tiers:list');
+  await cache.del('audex:tiers:raw');
+  await cache.del('audex:audit:sample');
+  await cache.del('audex:audit:doc:sample_audit_2026');
+  await cache.del('audex:audit:doc:6a4fb719471a97ae89e88f49');
+  await cache.del('audex:audit:doc:sample');
+  await cache.delByPrefix('audex:rec:');
+  await cache.delByPrefix('audex:rank:');
+}
+
+async function triggerLivePipelineAutoSync(force = false, bypassCooldown = false) {
   const now = Date.now();
   if (autoSyncPromise) return autoSyncPromise;
-  // Throttle non-forced runs to once every 15 minutes
-  if (!force && now - lastAutoSyncAt < 15 * 60 * 1000) return null;
+  if (!bypassCooldown) {
+    if (force && now - lastAutoSyncAttemptAt < MANUAL_REFRESH_COOLDOWN_MS) return null;
+    if (!force && now - lastAutoSyncAttemptAt < AUTO_SYNC_RETRY_COOLDOWN_MS) return null;
+  }
 
+  lastAutoSyncAttemptAt = now;
   autoSyncPromise = (async () => {
     try {
       console.log('🔄 Live Auto-Sync: Scraping & updating new models from Artificial Analysis...');
-      await runDailyRankingPipeline();
+      const result = await runDailyRankingPipeline();
       lastAutoSyncAt = Date.now();
-      invalidateFastRawData();
-      await cache.del('audex:analysis:raw_data');
-      await cache.del('audex:models:all_docs');
-      await cache.del('audex:models:list');
-      await cache.del('audex:tiers:list');
-      await cache.del('audex:tiers:raw');
-      await cache.delByPrefix('audex:rec:');
-      await cache.delByPrefix('audex:rank:');
+      await invalidateAllMarketCaches();
       console.log('✅ Live Auto-Sync: Models & categories successfully updated.');
+      return result;
     } catch (err) {
       console.error('⚠️ Live Auto-Sync Error:', err.message);
+      return { success: false, error: err.message };
     } finally {
       autoSyncPromise = null;
     }
@@ -2032,51 +2078,86 @@ function formatRawDataResponse(rawData) {
   };
 }
 
-// Route to fetch raw Artificial Analysis API data for the home page analysis dashboard
+// Route to fetch live market intel data (reads MongoDB Atlas first via getRawData, falls back to disk /tmp)
 router.get('/analysis/raw-data', async (req, res) => {
   try {
     const force = req.query.refresh === 'true';
+    const adminSecret = process.env.CRON_SECRET || process.env.ADMIN_SECRET;
+    const authHeader = req.headers.authorization;
+    const bearerSecret = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const providedSecret = req.query.secret || req.headers['x-cron-secret'] || bearerSecret;
+    const isAuthorizedForce = Boolean(adminSecret && providedSecret === adminSecret);
+
+    let rawData = await getRawData();
 
     if (force) {
-      console.log('🔄 Forced refresh requested on /analysis/raw-data. Triggering live scraper pipeline...');
-      invalidateFastRawData();
-      await triggerLivePipelineAutoSync(true);
-      await cache.del('audex:analysis:raw_data');
-    } else {
-      const cachedData = await cache.get('audex:analysis:raw_data');
-      if (cachedData) {
-        res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
-        // If cached data is older than 1 hour, trigger background update silently
-        const cachedAgeMs = cachedData.fetched_at ? (Date.now() - new Date(cachedData.fetched_at).getTime()) : Infinity;
-        if (cachedAgeMs > 60 * 60 * 1000) {
-          triggerLivePipelineAutoSync(false).catch(() => {});
-        }
-        return res.json(cachedData);
+      const currentAgeMs = rawData?.fetched_at_utc
+        ? (Date.now() - new Date(rawData.fetched_at_utc).getTime())
+        : Infinity;
+      const shouldRunForceSync = isAuthorizedForce || !rawData || currentAgeMs > MANUAL_REFRESH_COOLDOWN_MS;
+      if (shouldRunForceSync) {
+        console.log('🔄 Forced refresh requested on /analysis/raw-data. Triggering live scraper pipeline...');
+        await triggerLivePipelineAutoSync(true, isAuthorizedForce);
+        rawData = await getRawData();
+      } else {
+        console.log('ℹ️ Forced refresh skipped (data updated < 5 minutes ago). Serving fresh store data.');
       }
     }
 
-    let rawData = getFastRawData();
-
-    // If file missing or invalid, run pipeline immediately
+    // If completely missing from MongoDB and disk, run pipeline immediately
     if (!rawData) {
-      console.log('⚠️ raw_data.json missing or invalid. Running pipeline synchronization...');
-      await triggerLivePipelineAutoSync(true);
-      rawData = getFastRawData();
+      console.log('⚠️ raw_data missing from MongoDB and disk. Running pipeline synchronization...');
+      await triggerLivePipelineAutoSync(true, true);
+      rawData = await getRawData();
     }
 
     if (!rawData) {
       return res.status(500).json({ error: 'Failed to synchronize raw analysis data.' });
     }
 
-    // If data on disk is older than 1 hour, trigger background auto-sync so subsequent requests are fresh
-    const fileAgeMs = rawData.fetched_at_utc ? (Date.now() - new Date(rawData.fetched_at_utc).getTime()) : Infinity;
-    if (!force && fileAgeMs > 60 * 60 * 1000) {
-      triggerLivePipelineAutoSync(false).catch(() => {});
+    // Auto-sync when stale (> 1h)
+    const dataAgeMs = rawData.fetched_at_utc
+      ? (Date.now() - new Date(rawData.fetched_at_utc).getTime())
+      : Infinity;
+    if (!force && dataAgeMs > AUTO_SYNC_INTERVAL_MS) {
+      if (process.env.VERCEL) {
+        // On serverless, unawaited promises are killed after res.json().
+        // Only perform an inline fallback sync if backup cron missed (> 6h old), bounded to 25s.
+        if (dataAgeMs > SERVERLESS_FALLBACK_SYNC_MS) {
+          await Promise.race([
+            triggerLivePipelineAutoSync(false),
+            new Promise(resolve => setTimeout(resolve, 25000))
+          ]);
+          const refreshed = await getRawData();
+          if (refreshed) rawData = refreshed;
+        }
+      } else {
+        triggerLivePipelineAutoSync(false).catch(() => {});
+      }
     }
 
-    const responseData = formatRawDataResponse(rawData);
-    await cache.set('audex:analysis:raw_data', responseData, 900); // 15 minutes TTL
-    res.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+    // Keep synchronous rank cache aligned whenever MongoDB serves newer data
+    const previousFetchedAt = _cachedRawDataFetchedAt;
+    syncInMemoryRawData(rawData);
+    const currentFetchedAt = rawData.fetched_at_utc || null;
+    if (previousFetchedAt && currentFetchedAt && previousFetchedAt !== currentFetchedAt) {
+      await cache.del('audex:models:all_docs');
+      await cache.del('audex:models:list');
+      await cache.delByPrefix('audex:rec:');
+      await cache.delByPrefix('audex:rank:');
+    }
+
+    // Reuse formatted payload only if it matches the exact fetched_at timestamp
+    let responseData;
+    if (_formattedRawDataCache.payload && _formattedRawDataCache.fetchedAt === currentFetchedAt) {
+      responseData = _formattedRawDataCache.payload;
+    } else {
+      responseData = formatRawDataResponse(rawData);
+      _formattedRawDataCache = { fetchedAt: currentFetchedAt, payload: responseData };
+      await cache.set('audex:analysis:raw_data', responseData, 300); // 5 minutes TTL
+    }
+
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
     return res.json(responseData);
   } catch (error) {
     console.error('Error fetching raw analysis data:', error);
@@ -2430,7 +2511,7 @@ Return ONLY a valid JSON object matching the following structure (no markdown wr
   }
 });
 
-// Route: Cron synchronization endpoint
+// Route: Cron synchronization endpoint (Primary Vercel Cron + External backup cron scheduler)
 const handleCronSync = async (req, res) => {
   try {
     const cronSecret = process.env.CRON_SECRET || process.env.ADMIN_SECRET;
@@ -2443,18 +2524,18 @@ const handleCronSync = async (req, res) => {
 
     console.log('🔄 Triggering automated ranking sync via /cron/sync...');
     const result = await runDailyRankingPipeline();
-    await cache.del('audex:models:all_docs');
-    await cache.del('audex:models:list');
-    await cache.del('audex:tiers:list');
-    await cache.del('audex:tiers:raw');
-    await cache.del('audex:analysis:raw_data');
-    await cache.del('audex:audit:sample');
-    await cache.del('audex:audit:doc:sample_audit_2026');
-    await cache.del('audex:audit:doc:6a4fb719471a97ae89e88f49');
-    await cache.del('audex:audit:doc:sample');
-    await cache.delByPrefix('audex:rec:');
-    await cache.delByPrefix('audex:rank:');
-    res.json({ success: true, result });
+    lastAutoSyncAt = Date.now();
+    lastAutoSyncAttemptAt = Date.now();
+    await invalidateAllMarketCaches();
+    const freshRaw = await getRawData();
+    if (freshRaw) syncInMemoryRawData(freshRaw);
+    res.json({
+      success: true,
+      fetched_at: freshRaw?.fetched_at_utc || new Date().toISOString(),
+      llmsCount: freshRaw?.sources?.llms?.data?.length || 0,
+      overallCount: freshRaw?.categories?.overall?.length || 0,
+      result
+    });
   } catch (err) {
     console.error('Cron sync error:', err);
     res.status(500).json({ error: 'Cron sync failed', details: err.message });
@@ -2492,15 +2573,17 @@ router.post('/admin/sync', async (req, res) => {
     }
 
     const { syncArtificialAnalysis } = require('../services/artificialAnalysisSync');
-    await syncArtificialAnalysis();
-    await cache.del('audex:models:all_docs');
-    await cache.del('audex:models:list');
-    await cache.del('audex:tiers:list');
-    await cache.del('audex:tiers:raw');
-    await cache.del('audex:analysis:raw_data');
-    await cache.delByPrefix('audex:rec:');
-    await cache.delByPrefix('audex:rank:');
-    res.json({ message: 'Synchronization and seeding completed successfully.' });
+    const synced = await syncArtificialAnalysis();
+    lastAutoSyncAt = Date.now();
+    lastAutoSyncAttemptAt = Date.now();
+    await invalidateAllMarketCaches();
+    const freshRaw = await getRawData();
+    if (freshRaw) syncInMemoryRawData(freshRaw);
+    res.json({
+      message: 'Synchronization and seeding completed successfully.',
+      fetched_at: freshRaw?.fetched_at_utc || new Date().toISOString(),
+      modelsCount: synced?.length || 0
+    });
   } catch (err) {
     console.error('Manual synchronization failed:', err);
     res.status(500).json({ error: 'Manual synchronization failed', details: err.message });

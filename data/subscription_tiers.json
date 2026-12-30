@@ -9,19 +9,15 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "openai/gpt-5-3-instant",
-      "openai/gpt-5-5-instant-06-26",
-      "openai/gpt-5-4-nano",
-      "openai/gpt-5-4-mini"
+      "openai/mini-swe-agent-gpt-6-luna-max",
+      "openai/codex-glm-5-3-flash-max"
     ],
     "rawModels": [
-      "GPT-5.3 Instant",
-      "GPT-5.5 Instant (June 2026)",
-      "GPT-5.4 nano (Xhigh)",
-      "GPT-5.4 mini (Xhigh)"
+      "mini-swe-agent - GPT-6 Luna (max)",
+      "Codex - GLM-5.3-Flash (max)"
     ],
     "limits": "Limited usage. Dynamic rate limits apply. GPT-5.5 Mini serves as fallback when limits are reached.",
-    "last_synced_at": "2026-11-23T11:03:30.577Z"
+    "last_synced_at": "2026-12-30T05:54:05.124Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -33,19 +29,15 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "openai/gpt-5-3-instant",
-      "openai/gpt-5-5-instant-06-26",
-      "openai/gpt-5-4-nano",
-      "openai/gpt-5-4-mini"
+      "openai/mini-swe-agent-gpt-6-luna-max",
+      "openai/codex-glm-5-3-flash-max"
     ],
     "rawModels": [
-      "GPT-5.3 Instant",
-      "GPT-5.5 Instant (June 2026)",
-      "GPT-5.4 nano (Xhigh)",
-      "GPT-5.4 mini (Xhigh)"
+      "mini-swe-agent - GPT-6 Luna (max)",
+      "Codex - GLM-5.3-Flash (max)"
     ],
     "limits": "160 messages every 3 hours; basic image generation; 32K context window.",
-    "last_synced_at": "2026-11-23T11:03:30.628Z"
+    "last_synced_at": "2026-12-30T05:54:05.124Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -57,21 +49,21 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "openai/codex-gpt-6-2-astra-max",
+      "openai/codex-gpt-6-3-astra-max",
+      "openai/codex-gpt-6-2-astra-xhigh",
       "openai/codex-gpt-6-2-sol-xhigh",
-      "openai/astra-for-law-6-2",
-      "openai/gpt-6-1-sol-xhigh",
+      "openai/codex-gpt-6-astra-max",
       "openai/codex-gpt-6-luna-max"
     ],
     "rawModels": [
-      "Codex - GPT-6.2 Astra (max)",
+      "Codex - GPT-6.3 Astra (max)",
+      "Codex - GPT-6.2 Astra (xhigh)",
       "Codex - GPT-6.2 Sol (xhigh)",
-      "Astra for Law 6.2 (Max)",
-      "GPT-6.1 Sol (Xhigh)",
+      "Codex - GPT-6 Astra (max)",
       "Codex - GPT-6 Luna (max)"
     ],
     "limits": "Includes GPT-5.5 Thinking with 'Medium' and 'High' reasoning levels. Canvas is not available with GPT-5.5 models.",
-    "last_synced_at": "2026-11-23T11:03:30.632Z"
+    "last_synced_at": "2026-12-30T05:54:05.125Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -84,20 +76,20 @@
     "isPerSeat": false,
     "models": [
       "openai/codex-gpt-6-2-sol-max",
-      "openai/codex-gpt-6-1-terra-max",
       "openai/codex-gpt-6-1-sol-max",
-      "openai/gpt-6-sol",
-      "openai/gpt-5-6-terra"
+      "openai/codex-gpt-6-1-terra-max",
+      "openai/codex-gpt-6-3-astra-max",
+      "openai/codex-gpt-6-2-astra-xhigh"
     ],
     "rawModels": [
       "Codex - GPT-6.2 Sol (max)",
-      "Codex - GPT-6.1 Terra (max)",
       "Codex - GPT-6.1 Sol (max)",
-      "GPT-6 Sol (Max)",
-      "GPT-5.6 Terra (Max)"
+      "Codex - GPT-6.1 Terra (max)",
+      "Codex - GPT-6.3 Astra (max)",
+      "Codex - GPT-6.2 Astra (xhigh)"
     ],
     "limits": "Highest level of access. Includes 'Ultra' reasoning for Thinking and full access to GPT-5.5 Pro.",
-    "last_synced_at": "2026-11-23T11:03:30.635Z"
+    "last_synced_at": "2026-12-30T05:54:05.125Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -110,20 +102,20 @@
     "isPerSeat": false,
     "models": [
       "openai/codex-gpt-6-2-sol-max",
-      "openai/codex-gpt-6-1-terra-max",
       "openai/codex-gpt-6-1-sol-max",
-      "openai/gpt-6-sol",
-      "openai/gpt-5-6-terra"
+      "openai/codex-gpt-6-1-terra-max",
+      "openai/codex-gpt-6-3-astra-max",
+      "openai/codex-gpt-6-2-astra-xhigh"
     ],
     "rawModels": [
       "Codex - GPT-6.2 Sol (max)",
-      "Codex - GPT-6.1 Terra (max)",
       "Codex - GPT-6.1 Sol (max)",
-      "GPT-6 Sol (Max)",
-      "GPT-5.6 Terra (Max)"
+      "Codex - GPT-6.1 Terra (max)",
+      "Codex - GPT-6.3 Astra (max)",
+      "Codex - GPT-6.2 Astra (xhigh)"
     ],
     "limits": "Per-user pricing. $25/user/month billed annually ($300/user/year). Includes 'Ultra' reasoning for Thinking. GPT-5.5 Pro available as add-on.",
-    "last_synced_at": "2026-11-23T11:03:30.639Z"
+    "last_synced_at": "2026-12-30T05:54:05.126Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -135,17 +127,17 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
+      "anthropic/claude-code-glm-5-3-flash-max",
       "anthropic/claude-code-claude-haiku-5-5-max",
-      "anthropic/claude-4-5-haiku",
-      "anthropic/claude-haiku-4-5-20251001-thinking-64k"
+      "anthropic/claude-code-ernie-5-5-flash-preview"
     ],
     "rawModels": [
+      "Claude Code - GLM-5.3-Flash (max)",
       "Claude Code - Claude Haiku 5.5 (max)",
-      "Claude 4.5 Haiku (Non-reasoning)",
-      "Claude Haiku 4.5 Thinking"
+      "Claude Code - ERNIE 5.5 Flash Preview"
     ],
     "limits": "Limited daily usage. Free for everyone.",
-    "last_synced_at": "2026-11-23T11:03:30.639Z"
+    "last_synced_at": "2026-12-30T05:54:05.126Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -157,19 +149,19 @@
     "annualDiscount": true,
     "isPerSeat": false,
     "models": [
+      "anthropic/claude-code-gpt-6-luna-max",
       "anthropic/claude-code-claude-fable-5-2-xhigh",
-      "anthropic/claude-code-claude-sonnet-5-5-max",
-      "anthropic/claude-code-claude-fable-5-1-max",
-      "anthropic/claude-sonnet-5"
+      "anthropic/claude-code-claude-sonnet-5-6-max",
+      "anthropic/claude-code-claude-sonnet-5-5-max"
     ],
     "rawModels": [
+      "Claude Code - GPT-6 Luna (max)",
       "Claude Code - Claude Fable 5.2 (xhigh)",
-      "Claude Code - Claude Sonnet 5.5 (max)",
-      "Claude Code - Claude Fable 5.1 (max)",
-      "Claude Sonnet 5 (Max)"
+      "Claude Code - Claude Sonnet 5.6 (max)",
+      "Claude Code - Claude Sonnet 5.5 (max)"
     ],
     "limits": "More usage than Free plan. Access to unlimited projects.",
-    "last_synced_at": "2026-11-23T11:03:30.641Z"
+    "last_synced_at": "2026-12-30T05:54:05.126Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -181,19 +173,19 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "anthropic/claude-code-claude-fable-5-2-xhigh",
-      "anthropic/claude-code-claude-sonnet-5-5-max",
-      "anthropic/claude-code-claude-opus-5-5-max",
-      "anthropic/claude-opus-5"
+      "anthropic/claude-code-gpt-6-luna-max",
+      "anthropic/perplexity-cli-gemini-4-carbon-high-claude-opus-5-5-critic-max",
+      "anthropic/claude-code-claude-opus-5-6-max",
+      "anthropic/claude-code-claude-opus-5-5-max"
     ],
     "rawModels": [
-      "Claude Code - Claude Fable 5.2 (xhigh)",
-      "Claude Code - Claude Sonnet 5.5 (max)",
-      "Claude Code - Claude Opus 5.5 (max)",
-      "Claude Opus 5 (Max)"
+      "Claude Code - GPT-6 Luna (max)",
+      "Perplexity CLI - Gemini 4 Carbon (high) + Claude Opus 5.5 critic (max)",
+      "Claude Code - Claude Opus 5.6 (max)",
+      "Claude Code - Claude Opus 5.5 (max)"
     ],
     "limits": "Approximately 5× higher usage limits than Pro. Early access to advanced features.",
-    "last_synced_at": "2026-11-23T11:03:30.642Z"
+    "last_synced_at": "2026-12-30T05:54:05.127Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -205,19 +197,19 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "anthropic/claude-code-claude-fable-5-2-xhigh",
-      "anthropic/claude-code-claude-sonnet-5-5-max",
-      "anthropic/claude-code-claude-opus-5-5-max",
-      "anthropic/claude-opus-5"
+      "anthropic/claude-code-gpt-6-luna-max",
+      "anthropic/perplexity-cli-gemini-4-carbon-high-claude-opus-5-5-critic-max",
+      "anthropic/claude-code-claude-opus-5-6-max",
+      "anthropic/claude-code-claude-opus-5-5-max"
     ],
     "rawModels": [
-      "Claude Code - Claude Fable 5.2 (xhigh)",
-      "Claude Code - Claude Sonnet 5.5 (max)",
-      "Claude Code - Claude Opus 5.5 (max)",
-      "Claude Opus 5 (Max)"
+      "Claude Code - GPT-6 Luna (max)",
+      "Perplexity CLI - Gemini 4 Carbon (high) + Claude Opus 5.5 critic (max)",
+      "Claude Code - Claude Opus 5.6 (max)",
+      "Claude Code - Claude Opus 5.5 (max)"
     ],
     "limits": "Approximately 20× higher usage limits than Pro. Highest usage limits available.",
-    "last_synced_at": "2026-11-23T11:03:30.647Z"
+    "last_synced_at": "2026-12-30T05:54:05.127Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -229,19 +221,19 @@
     "annualDiscount": true,
     "isPerSeat": true,
     "models": [
+      "anthropic/claude-code-gpt-6-luna-max",
       "anthropic/claude-code-claude-fable-5-2-xhigh",
-      "anthropic/claude-code-claude-sonnet-5-5-max",
-      "anthropic/claude-code-claude-fable-5-1-max",
-      "anthropic/claude-sonnet-5"
+      "anthropic/claude-code-claude-sonnet-5-6-max",
+      "anthropic/claude-code-claude-sonnet-5-5-max"
     ],
     "rawModels": [
+      "Claude Code - GPT-6 Luna (max)",
       "Claude Code - Claude Fable 5.2 (xhigh)",
-      "Claude Code - Claude Sonnet 5.5 (max)",
-      "Claude Code - Claude Fable 5.1 (max)",
-      "Claude Sonnet 5 (Max)"
+      "Claude Code - Claude Sonnet 5.6 (max)",
+      "Claude Code - Claude Sonnet 5.5 (max)"
     ],
     "limits": "For teams of 5 to 150. Standard seat: All Claude features, plus more usage than Pro. $20/seat/month billed annually, $25 billed monthly. Mix and match seat types. Model training is off by default.",
-    "last_synced_at": "2026-11-23T11:03:30.648Z"
+    "last_synced_at": "2026-12-30T05:54:05.127Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -253,19 +245,19 @@
     "annualDiscount": true,
     "isPerSeat": true,
     "models": [
-      "anthropic/claude-code-claude-fable-5-2-xhigh",
-      "anthropic/claude-code-claude-sonnet-5-5-max",
-      "anthropic/claude-code-claude-opus-5-5-max",
-      "anthropic/claude-opus-5"
+      "anthropic/claude-code-gpt-6-luna-max",
+      "anthropic/perplexity-cli-gemini-4-carbon-high-claude-opus-5-5-critic-max",
+      "anthropic/claude-code-claude-opus-5-6-max",
+      "anthropic/claude-code-claude-opus-5-5-max"
     ],
     "rawModels": [
-      "Claude Code - Claude Fable 5.2 (xhigh)",
-      "Claude Code - Claude Sonnet 5.5 (max)",
-      "Claude Code - Claude Opus 5.5 (max)",
-      "Claude Opus 5 (Max)"
+      "Claude Code - GPT-6 Luna (max)",
+      "Perplexity CLI - Gemini 4 Carbon (high) + Claude Opus 5.5 critic (max)",
+      "Claude Code - Claude Opus 5.6 (max)",
+      "Claude Code - Claude Opus 5.5 (max)"
     ],
     "limits": "For teams of 5 to 150. Premium seat: 5x more usage than standard seats. $100/seat/month billed annually, $125 billed monthly. Mix and match seat types. Model training is off by default.",
-    "last_synced_at": "2026-11-23T11:03:30.651Z"
+    "last_synced_at": "2026-12-30T05:54:05.128Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -277,19 +269,19 @@
     "annualDiscount": false,
     "isPerSeat": true,
     "models": [
-      "anthropic/claude-code-claude-fable-5-2-xhigh",
-      "anthropic/claude-code-claude-sonnet-5-5-max",
-      "anthropic/claude-code-claude-opus-5-5-max",
-      "anthropic/claude-opus-5"
+      "anthropic/claude-code-gpt-6-luna-max",
+      "anthropic/perplexity-cli-gemini-4-carbon-high-claude-opus-5-5-critic-max",
+      "anthropic/claude-code-claude-opus-5-6-max",
+      "anthropic/claude-code-claude-opus-5-5-max"
     ],
     "rawModels": [
-      "Claude Code - Claude Fable 5.2 (xhigh)",
-      "Claude Code - Claude Sonnet 5.5 (max)",
-      "Claude Code - Claude Opus 5.5 (max)",
-      "Claude Opus 5 (Max)"
+      "Claude Code - GPT-6 Luna (max)",
+      "Perplexity CLI - Gemini 4 Carbon (high) + Claude Opus 5.5 critic (max)",
+      "Claude Code - Claude Opus 5.6 (max)",
+      "Claude Code - Claude Opus 5.5 (max)"
     ],
     "limits": "For large businesses operating at scale. Seat price + usage at API rates. $20/seat. Usage cost scales with model and task. Includes admin spend limits, role-based access control, SCIM, audit logs, compliance API, network-level access control, and HIPAA compliance.",
-    "last_synced_at": "2026-11-23T11:03:30.652Z"
+    "last_synced_at": "2026-12-30T05:54:05.128Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -323,10 +315,10 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "google/gemini-3.8-flash",
-      "google/gemini-3-7-flash",
       "google/diffusiongemma-26b-a4b",
-      "google/gemma-4-26b-a4b"
+      "google/gemma-4-26b-a4b",
+      "google/gemini-3.8-flash",
+      "google/gemini-3-7-flash"
     ],
     "rawModels": [
       "Gemini 3.8 Flash (High)",
@@ -348,18 +340,14 @@
     "isPerSeat": false,
     "models": [
       "google/antigravity-cli-gemini-4-argon-high",
-      "google/gemini-4-argon",
-      "google/gemini-3.8-flash",
-      "google/gemini-2.5-pro"
+      "google/antigravity-cli-gemini-helium-medium"
     ],
     "rawModels": [
       "Antigravity CLI - Gemini 4 Argon (high)",
-      "Gemini 4 Argon (High)",
-      "Gemini 3.8 Flash (High)",
-      "Gemini 2.5 Pro"
+      "Antigravity CLI - Gemini Helium (medium)"
     ],
     "limits": "4x higher usage limits than Free. 1M token context window (1,500 pages of text or 30,000 lines of code). 5TB cloud storage. YouTube Premium Lite included. Google Home Premium and Health Premium included. Higher AI Studio limits.",
-    "last_synced_at": "2026-11-23T11:03:30.653Z"
+    "last_synced_at": "2026-12-30T05:54:05.128Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -372,20 +360,20 @@
     "isPerSeat": false,
     "models": [
       "google/antigravity-cli-gemini-4-neon-xhigh",
-      "google/antigravity-cli-gemini-4-hydrogen-xhigh",
       "google/antigravity-cli-gemini-4-carbon-high",
-      "google/antigravity-cli-gemini-4-argon-high",
-      "google/gemini-3-deep-think"
+      "google/antigravity-cli-gemini-4-hydrogen-xhigh",
+      "google/devin-fusion-cli-gemini-4-neon-medium-gpt-6-2-sol-high",
+      "google/antigravity-cli-gemini-4-argon-high"
     ],
     "rawModels": [
       "Antigravity CLI - Gemini 4 Neon (xhigh)",
-      "Antigravity CLI - Gemini 4 Hydrogen (xhigh)",
       "Antigravity CLI - Gemini 4 Carbon (high)",
-      "Antigravity CLI - Gemini 4 Argon (high)",
-      "Gemini 3 Deep Think"
+      "Antigravity CLI - Gemini 4 Hydrogen (xhigh)",
+      "Devin Fusion CLI - Gemini 4 Neon Medium + GPT-6.2 Sol High",
+      "Antigravity CLI - Gemini 4 Argon (high)"
     ],
     "limits": "5x higher usage limit than Pro. 20TB cloud storage. YouTube Premium individual plan. Priority access to Google Antigravity. Access to Gemini Spark. Introduced at Google I/O 2026 for developers and power users.",
-    "last_synced_at": "2026-11-23T11:03:30.654Z"
+    "last_synced_at": "2026-12-30T05:54:05.128Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -398,20 +386,20 @@
     "isPerSeat": false,
     "models": [
       "google/antigravity-cli-gemini-4-neon-xhigh",
-      "google/antigravity-cli-gemini-4-hydrogen-xhigh",
       "google/antigravity-cli-gemini-4-carbon-high",
-      "google/antigravity-cli-gemini-4-argon-high",
-      "google/gemini-3-deep-think"
+      "google/antigravity-cli-gemini-4-hydrogen-xhigh",
+      "google/devin-fusion-cli-gemini-4-neon-medium-gpt-6-2-sol-high",
+      "google/antigravity-cli-gemini-4-argon-high"
     ],
     "rawModels": [
       "Antigravity CLI - Gemini 4 Neon (xhigh)",
-      "Antigravity CLI - Gemini 4 Hydrogen (xhigh)",
       "Antigravity CLI - Gemini 4 Carbon (high)",
-      "Antigravity CLI - Gemini 4 Argon (high)",
-      "Gemini 3 Deep Think"
+      "Antigravity CLI - Gemini 4 Hydrogen (xhigh)",
+      "Devin Fusion CLI - Gemini 4 Neon Medium + GPT-6.2 Sol High",
+      "Antigravity CLI - Gemini 4 Argon (high)"
     ],
     "limits": "20x higher usage limit than Pro. 30TB cloud storage. All features of the $100 Ultra plan plus Project Genie (experimental world-building with Street View-powered capabilities). Previously $250/month, reduced to $200 at I/O 2026.",
-    "last_synced_at": "2026-11-23T11:03:30.655Z"
+    "last_synced_at": "2026-12-30T05:54:05.129Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -423,21 +411,21 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "deepseek/deepseek-harness-deepseek-v4-1-flash-1017-max",
+      "deepseek/dsh-deepseek-v4-1-flash-1214-max",
+      "deepseek/deepseek-v4-1-flash",
       "deepseek/deepseek-v4-flash-vision",
       "deepseek/deepseek-v4-pro",
-      "deepseek/deepseek-v4-flash",
-      "deepseek/deepseek-v3-2"
+      "deepseek/deepseek-v4-flash-0420"
     ],
     "rawModels": [
-      "DeepSeek Harness - DeepSeek V4.1 Flash 1017 (max)",
+      "DSH - DeepSeek V4.1 Flash 1214 (max)",
+      "DeepSeek V4.1 Flash 1214 (Max)",
       "DeepSeek V4 Flash Vision (Max)",
       "DeepSeek V4 Pro 0813 (Max)",
-      "DeepSeek V4 Flash 0731 (Max)",
-      "DeepSeek V3.2 (Non-reasoning)"
+      "DeepSeek V4 Flash 0420 (Max)"
     ],
     "limits": "Completely free on web and app with no ads. No paid consumer plans available.",
-    "last_synced_at": "2026-11-23T11:03:30.655Z"
+    "last_synced_at": "2026-12-30T05:54:05.129Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -449,17 +437,17 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "mistralai/mistral-small-4",
-      "mistralai/devstral-small-2",
-      "mistralai/ministral-3-3b"
+      "mistralai/mistral-vibe-mistral-5-flash-max",
+      "mistralai/mistral-vibe-mistral-5-nano-max",
+      "mistralai/mistral-vibe-glm-5-3-flash-max"
     ],
     "rawModels": [
-      "Mistral Small 4 (Reasoning)",
-      "Devstral Small 2",
-      "Ministral 3 3B"
+      "Mistral Vibe - Mistral 5 Flash (max)",
+      "Mistral Vibe - Mistral 5 Nano (max)",
+      "Mistral Vibe - GLM-5.3-Flash (max)"
     ],
     "limits": "Limited access to Vibe, latest models, chat, search, creation. Limited image generations.",
-    "last_synced_at": "2026-11-23T11:03:30.655Z"
+    "last_synced_at": "2026-12-30T05:54:05.129Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -472,18 +460,16 @@
     "isPerSeat": false,
     "models": [
       "mistralai/mistral-vibe-mistral-large-4-high",
-      "mistralai/mistral-medium-3-5",
-      "mistralai/devstral-2",
-      "mistralai/mistral-large-3"
+      "mistralai/mistral-vibe-mistral-large-4-medium",
+      "mistral/pixtral-large-2411"
     ],
     "rawModels": [
       "Mistral Vibe - Mistral Large 4 (high)",
-      "Mistral Medium 3.5",
-      "Devstral 2",
-      "Mistral Large 3"
+      "Mistral Vibe - Mistral Large 4 (medium)",
+      "Pixtral Large"
     ],
     "limits": "Higher limits across chat, more messages and web searches, more extended thinking and deep research reports, expanded Mistral Vibe capacity, chat and email support. Student discount available.",
-    "last_synced_at": "2026-11-23T11:03:30.656Z"
+    "last_synced_at": "2026-12-30T05:54:05.129Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -495,17 +481,17 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "meta-llama/muse-spark-open",
-      "meta-llama/muse-spark-1-3",
-      "meta-llama/muse-spark-1-2"
+      "meta/llama-3-1-nemotron-nano-4b-reasoning",
+      "meta/muse-code-muse-spark-1-3-max",
+      "meta/muse-code-glm-5-3-flash-max"
     ],
     "rawModels": [
-      "Muse Spark Open (Xhigh)",
-      "Muse Spark 1.3 (Max)",
-      "Muse Spark 1.2 (Xhigh)"
+      "Llama 3.1 Nemotron Nano 4B v1.1 (Reasoning)",
+      "Muse Code - Muse Spark 1.3 (max)",
+      "Muse Code - GLM-5.3-Flash (max)"
     ],
     "limits": "Meta AI is free across all Meta apps with unlimited conversational chat. Image generation, video creation, and Thinking mode are capped for free users. Available in 200+ countries with multi-language support.",
-    "last_synced_at": "2026-11-23T11:03:30.656Z"
+    "last_synced_at": "2026-12-30T05:54:05.129Z"
   },
   {
     "category": "Chat & Reasoning",
@@ -517,19 +503,19 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "meta-llama/muse-wonder-full",
-      "nous-research/hermes-4-llama-3-1-405b-reasoning",
-      "nvidia/llama-3-1-nemotron-ultra-253b-v1-reasoning",
-      "meta/muse-code-muse-wonder-full-max"
+      "meta/llama-3-1-nemotron-ultra-253b-v1-reasoning",
+      "meta/muse-code-muse-wonder-full-max",
+      "meta/muse-wonder-full",
+      "meta/llama-3-1-instruct-405b"
     ],
     "rawModels": [
-      "Muse Wonder Full (Max)",
-      "Hermes 4 - Llama-3.1 405B (Reasoning)",
       "Llama 3.1 Nemotron Ultra 253B v1 (Reasoning)",
-      "Muse Code - Muse Wonder Full (max)"
+      "Muse Code - Muse Wonder Full (max)",
+      "Muse Wonder Full (Max)",
+      "Llama 3.1 Instruct 405B"
     ],
     "limits": "Includes Facebook Plus, Instagram Plus, and WhatsApp Plus benefits at a discounted price[reference:8]. More monthly AI usage allowance for eligible AI features[reference:9]. More advanced reasoning with Thinking mode[reference:10]. Currently in limited testing in select locations[reference:11][reference:12].",
-    "last_synced_at": "2026-11-23T11:03:30.658Z"
+    "last_synced_at": "2026-12-30T05:54:05.129Z"
   },
   {
     "category": "Search & Research",
@@ -541,15 +527,15 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "x-ai/grok-4-1-fast-reasoning",
-      "x-ai/grok-4-fast"
+      "xai/grok-4-1-fast-reasoning",
+      "xai/grok-4-fast"
     ],
     "rawModels": [
       "Grok 4.1 Fast (Reasoning)",
       "Grok 4 Fast (Non-reasoning)"
     ],
     "limits": "Limited daily usage with access to Grok and basic multimodal features.",
-    "last_synced_at": "2026-11-23T11:03:30.659Z"
+    "last_synced_at": "2026-12-30T05:54:05.130Z"
   },
   {
     "category": "Search & Research",
@@ -561,17 +547,17 @@
     "annualDiscount": true,
     "isPerSeat": false,
     "models": [
-      "x-ai/grok-4-6-xhigh",
-      "x-ai/grok-4-6-medium",
-      "x-ai/grok-4-3-medium"
+      "openai/grok-build-gpt-6-luna-max",
+      "xai/grok-4-6-xhigh",
+      "xai/grok-4-3-medium"
     ],
     "rawModels": [
+      "Grok Build - GPT-6 Luna (max)",
       "Grok 4.6 (Xhigh)",
-      "Grok 4.6 (Medium)",
       "Grok 4.3 (Medium)"
     ],
     "limits": "Basic Grok access inside X app.",
-    "last_synced_at": "2026-11-23T11:03:30.659Z"
+    "last_synced_at": "2026-12-30T05:54:05.130Z"
   },
   {
     "category": "Search & Research",
@@ -583,17 +569,17 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "x-ai/grok-4-6-xhigh",
-      "x-ai/grok-4-6-medium",
-      "x-ai/grok-4-3-medium"
+      "openai/grok-build-gpt-6-luna-max",
+      "xai/grok-4-6-xhigh",
+      "xai/grok-4-3-medium"
     ],
     "rawModels": [
+      "Grok Build - GPT-6 Luna (max)",
       "Grok 4.6 (Xhigh)",
-      "Grok 4.6 (Medium)",
       "Grok 4.3 (Medium)"
     ],
     "limits": "2x longer context window; basic image/video generation; 1 AI agent in Expert mode.",
-    "last_synced_at": "2026-11-23T11:03:30.659Z"
+    "last_synced_at": "2026-12-30T05:54:05.130Z"
   },
   {
     "category": "Search & Research",
@@ -605,19 +591,19 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
+      "openai/grok-build-gpt-6-luna-max",
       "xai/grok-build-grok-4-7-xhigh",
-      "x-ai/grok-4-7",
-      "x-ai/grok-4-6-xhigh",
-      "x-ai/grok-4-3-medium"
+      "xai/grok-4-6-xhigh",
+      "xai/grok-4-3-medium"
     ],
     "rawModels": [
+      "Grok Build - GPT-6 Luna (max)",
       "Grok Build - Grok 4.7 (xhigh)",
-      "Grok 4.7 (Xhigh)",
       "Grok 4.6 (Xhigh)",
       "Grok 4.3 (Medium)"
     ],
     "limits": "Higher rate limits, Grok 4 access, frontier models, image/video generation, connectors, and Expert mode.[reference:27]",
-    "last_synced_at": "2026-11-23T11:03:30.660Z"
+    "last_synced_at": "2026-12-30T05:54:05.130Z"
   },
   {
     "category": "Search & Research",
@@ -629,19 +615,19 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
+      "openai/grok-build-gpt-6-luna-max",
       "xai/grok-build-grok-4-7-xhigh",
-      "x-ai/grok-4-7",
-      "x-ai/grok-4-6-xhigh",
-      "x-ai/grok-4-3-medium"
+      "xai/grok-4-6-xhigh",
+      "xai/grok-4-3-medium"
     ],
     "rawModels": [
+      "Grok Build - GPT-6 Luna (max)",
       "Grok Build - Grok 4.7 (xhigh)",
-      "Grok 4.7 (Xhigh)",
       "Grok 4.6 (Xhigh)",
       "Grok 4.3 (Medium)"
     ],
     "limits": "Highest consumer/business tier with maximum rate limits and access to advanced Grok capabilities.[reference:28]",
-    "last_synced_at": "2026-11-23T11:03:30.660Z"
+    "last_synced_at": "2026-12-30T05:54:05.131Z"
   },
   {
     "category": "Search & Research",
@@ -653,17 +639,15 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "anthropic/claude-code-claude-haiku-5-5-max",
-      "google/gemini-3.8-flash",
-      "perplexity/sonar-reasoning"
+      "anthropic/claude-code-glm-5-3-flash-max",
+      "perplexity/sonar-reasoning-pro"
     ],
     "rawModels": [
-      "Claude Code - Claude Haiku 5.5 (max)",
-      "Gemini 3.8 Flash (High)",
-      "Sonar Reasoning"
+      "Claude Code - GLM-5.3-Flash (max)",
+      "Sonar Reasoning Pro"
     ],
     "limits": "Free AI search with limited Pro searches per day.",
-    "last_synced_at": "2026-11-23T11:03:30.662Z"
+    "last_synced_at": "2026-12-30T05:54:05.131Z"
   },
   {
     "category": "Search & Research",
@@ -675,19 +659,19 @@
     "annualDiscount": true,
     "isPerSeat": false,
     "models": [
-      "openai/codex-gpt-6-2-astra-max",
-      "anthropic/claude-code-claude-fable-5-2-xhigh",
+      "openai/codex-gpt-6-3-astra-max",
+      "anthropic/claude-code-gpt-6-luna-max",
       "google/antigravity-cli-gemini-4-argon-high",
-      "perplexity/sonar-reasoning"
+      "perplexity/sonar-reasoning-pro"
     ],
     "rawModels": [
-      "Codex - GPT-6.2 Astra (max)",
-      "Claude Code - Claude Fable 5.2 (xhigh)",
+      "Codex - GPT-6.3 Astra (max)",
+      "Claude Code - GPT-6 Luna (max)",
       "Antigravity CLI - Gemini 4 Argon (high)",
-      "Sonar Reasoning"
+      "Sonar Reasoning Pro"
     ],
     "limits": "Includes unlimited Quick searches, daily Pro searches, Labs, Deep Research, and access to premium AI models. Annual billing: $200/year (save ~17%).",
-    "last_synced_at": "2026-11-23T11:03:30.676Z"
+    "last_synced_at": "2026-12-30T05:54:05.132Z"
   },
   {
     "category": "Search & Research",
@@ -699,19 +683,19 @@
     "annualDiscount": true,
     "isPerSeat": false,
     "models": [
+      "openai/codex-gpt-6-2-sol-max",
       "anthropic/devin-fusion-cli-claude-opus-5-5-max-gpt-6-luna-high",
       "google/antigravity-cli-gemini-4-neon-xhigh",
-      "openai/codex-gpt-6-2-sol-max",
-      "perplexity/sonar-reasoning"
+      "perplexity/sonar-reasoning-pro"
     ],
     "rawModels": [
+      "Codex - GPT-6.2 Sol (max)",
       "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
       "Antigravity CLI - Gemini 4 Neon (xhigh)",
-      "Codex - GPT-6.2 Sol (max)",
-      "Sonar Reasoning"
+      "Sonar Reasoning Pro"
     ],
     "limits": "Highest consumer tier with significantly increased usage limits and priority access. Includes Computer access, 10,000 monthly credits.",
-    "last_synced_at": "2026-11-23T11:03:30.677Z"
+    "last_synced_at": "2026-12-30T05:54:05.132Z"
   },
   {
     "category": "Code & Agents",
@@ -723,17 +707,15 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "anthropic/claude-code-claude-haiku-5-5-max",
-      "openai/gpt-5-3-instant",
-      "google/gemini-3.8-flash"
+      "openai/mini-swe-agent-gpt-6-luna-max",
+      "anthropic/claude-code-glm-5-3-flash-max"
     ],
     "rawModels": [
-      "Claude Code - Claude Haiku 5.5 (max)",
-      "GPT-5.3 Instant",
-      "Gemini 3.8 Flash (High)"
+      "mini-swe-agent - GPT-6 Luna (max)",
+      "Claude Code - GLM-5.3-Flash (max)"
     ],
     "limits": "2,000 code completions/month.[reference:14] 50 chat/agent messages/month.[reference:15][reference:16] Limited access to select models.[reference:17]",
-    "last_synced_at": "2026-11-23T11:03:30.678Z"
+    "last_synced_at": "2026-12-30T05:54:05.133Z"
   },
   {
     "category": "Code & Agents",
@@ -745,17 +727,17 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "openai/codex-gpt-6-2-astra-max",
-      "anthropic/claude-code-claude-fable-5-2-xhigh",
+      "openai/codex-gpt-6-3-astra-max",
+      "anthropic/claude-code-gpt-6-luna-max",
       "google/antigravity-cli-gemini-4-argon-high"
     ],
     "rawModels": [
-      "Codex - GPT-6.2 Astra (max)",
-      "Claude Code - Claude Fable 5.2 (xhigh)",
+      "Codex - GPT-6.3 Astra (max)",
+      "Claude Code - GPT-6 Luna (max)",
       "Antigravity CLI - Gemini 4 Argon (high)"
     ],
     "limits": "$10/month. Includes $10 base credits + $5 flex allotment = $15 total included usage.[reference:18][reference:19] Code completions and next-edit suggestions unlimited and do not consume credits.[reference:20]",
-    "last_synced_at": "2026-11-23T11:03:30.680Z"
+    "last_synced_at": "2026-12-30T05:54:05.133Z"
   },
   {
     "category": "Code & Agents",
@@ -767,19 +749,19 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "anthropic/devin-fusion-cli-claude-opus-5-5-max-gpt-6-luna-high",
-      "google/antigravity-cli-gemini-4-neon-xhigh",
       "openai/codex-gpt-6-2-sol-max",
-      "anthropic/claude-code-claude-fable-5-2-xhigh"
+      "anthropic/devin-fusion-cli-claude-opus-5-5-max-gpt-6-luna-high",
+      "anthropic/claude-code-gpt-6-luna-max",
+      "google/antigravity-cli-gemini-4-neon-xhigh"
     ],
     "rawModels": [
-      "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
-      "Antigravity CLI - Gemini 4 Neon (xhigh)",
       "Codex - GPT-6.2 Sol (max)",
-      "Claude Code - Claude Fable 5.2 (xhigh)"
+      "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
+      "Claude Code - GPT-6 Luna (max)",
+      "Antigravity CLI - Gemini 4 Neon (xhigh)"
     ],
     "limits": "$39/month. Includes $39 base credits + $31 flex allotment = $70 total included usage.[reference:21][reference:22] Access to premium models.[reference:23]",
-    "last_synced_at": "2026-11-23T11:03:30.682Z"
+    "last_synced_at": "2026-12-30T05:54:05.134Z"
   },
   {
     "category": "Code & Agents",
@@ -791,17 +773,15 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "anthropic/claude-code-claude-haiku-5-5-max",
-      "openai/gpt-5-3-instant",
-      "google/gemini-3.8-flash"
+      "openai/mini-swe-agent-gpt-6-luna-max",
+      "anthropic/claude-code-glm-5-3-flash-max"
     ],
     "rawModels": [
-      "Claude Code - Claude Haiku 5.5 (max)",
-      "GPT-5.3 Instant",
-      "Gemini 3.8 Flash (High)"
+      "mini-swe-agent - GPT-6 Luna (max)",
+      "Claude Code - GLM-5.3-Flash (max)"
     ],
     "limits": "25 prompt credits/month. Light daily and weekly quota. Unlimited Tab autocomplete. Unlimited previews. Basic models only.",
-    "last_synced_at": "2026-11-23T11:03:30.682Z"
+    "last_synced_at": "2026-12-30T05:54:05.134Z"
   },
   {
     "category": "Code & Agents",
@@ -813,17 +793,17 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "openai/codex-gpt-6-2-astra-max",
-      "anthropic/claude-code-claude-fable-5-2-xhigh",
+      "openai/codex-gpt-6-3-astra-max",
+      "anthropic/claude-code-gpt-6-luna-max",
       "google/antigravity-cli-gemini-4-argon-high"
     ],
     "rawModels": [
-      "Codex - GPT-6.2 Astra (max)",
-      "Claude Code - Claude Fable 5.2 (xhigh)",
+      "Codex - GPT-6.3 Astra (max)",
+      "Claude Code - GPT-6 Luna (max)",
       "Antigravity CLI - Gemini 4 Argon (high)"
     ],
     "limits": "500 prompt credits/month. Standard daily and weekly quota. Unlimited Tab autocomplete. Access to all premium models including SWE-1.5, Claude Sonnet 4.6, and GPT-5.4. Additional credits available for purchase.",
-    "last_synced_at": "2026-11-23T11:03:30.684Z"
+    "last_synced_at": "2026-12-30T05:54:05.134Z"
   },
   {
     "category": "Code & Dev",
@@ -835,17 +815,15 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "anthropic/claude-code-claude-haiku-5-5-max",
-      "openai/gpt-5-3-instant",
-      "google/gemini-3.8-flash"
+      "openai/mini-swe-agent-gpt-6-luna-max",
+      "anthropic/claude-code-glm-5-3-flash-max"
     ],
     "rawModels": [
-      "Claude Code - Claude Haiku 5.5 (max)",
-      "GPT-5.3 Instant",
-      "Gemini 3.8 Flash (High)"
+      "mini-swe-agent - GPT-6 Luna (max)",
+      "Claude Code - GLM-5.3-Flash (max)"
     ],
     "limits": "Two-week Pro trial, then 50 slow requests/month with basic completions.",
-    "last_synced_at": "2026-11-23T11:03:30.684Z"
+    "last_synced_at": "2026-12-30T05:54:05.134Z"
   },
   {
     "category": "Code & Dev",
@@ -857,17 +835,17 @@
     "annualDiscount": false,
     "isPerSeat": false,
     "models": [
-      "openai/codex-gpt-6-2-astra-max",
-      "anthropic/claude-code-claude-fable-5-2-xhigh",
+      "openai/codex-gpt-6-3-astra-max",
+      "anthropic/claude-code-gpt-6-luna-max",
       "google/antigravity-cli-gemini-4-argon-high"
     ],
     "rawModels": [
-      "Codex - GPT-6.2 Astra (max)",
-      "Claude Code - Claude Fable 5.2 (xhigh)",
+      "Codex - GPT-6.3 Astra (max)",
+      "Claude Code - GPT-6 Luna (max)",
       "Antigravity CLI - Gemini 4 Argon (high)"
     ],
     "limits": "Unlimited fast completions, 500 fast premium requests per month, and unlimited slow requests.",
-    "last_synced_at": "2026-11-23T11:03:30.686Z"
+    "last_synced_at": "2026-12-30T05:54:05.135Z"
   },
   {
     "category": "Code & Dev",
@@ -879,19 +857,19 @@
     "annualDiscount": false,
     "isPerSeat": true,
     "models": [
-      "anthropic/devin-fusion-cli-claude-opus-5-5-max-gpt-6-luna-high",
-      "google/antigravity-cli-gemini-4-neon-xhigh",
       "openai/codex-gpt-6-2-sol-max",
-      "anthropic/claude-code-claude-fable-5-2-xhigh"
+      "anthropic/devin-fusion-cli-claude-opus-5-5-max-gpt-6-luna-high",
+      "anthropic/claude-code-gpt-6-luna-max",
+      "google/antigravity-cli-gemini-4-neon-xhigh"
     ],
     "rawModels": [
-      "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
-      "Antigravity CLI - Gemini 4 Neon (xhigh)",
       "Codex - GPT-6.2 Sol (max)",
-      "Claude Code - Claude Fable 5.2 (xhigh)"
+      "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
+      "Claude Code - GPT-6 Luna (max)",
+      "Antigravity CLI - Gemini 4 Neon (xhigh)"
     ],
     "limits": "Centralized billing, admin dashboard, privacy mode enforced, and SAML/SSO.",
-    "last_synced_at": "2026-11-23T11:03:30.687Z"
+    "last_synced_at": "2026-12-30T05:54:05.135Z"
   },
   {
     "category": "Code & Agents",
@@ -912,9 +890,9 @@
     ],
     "rawModels": [
       "GPT-5.5 (xhigh)",
-      "GLM-5.1 (Reasoning)",
       "Claude Opus 4.8 (Adaptive Reasoning, Max Effort)",
       "Claude Sonnet 4.6 (Non-reasoning, High Effort)",
+      "GLM-5.1 (Reasoning)",
       "Kimi K2.6"
     ],
     "limits": "480 credits/month (320 base + 160 current promotional bonus). Eco Mode for light usage. Access to all models. Suitable for occasional use and small tasks.",
@@ -1341,14 +1319,14 @@
     "models": [
       "alibaba/qwen4-max",
       "alibaba/qwen3-8-max",
-      "alibaba/qwen3-8-flash-next",
-      "alibaba/qwen3-8-27b"
+      "alibaba/qwen3-8-27b",
+      "alibaba/qwen3-8-flash-next"
     ],
     "rawModels": [
       "Qwen4 Max",
       "Qwen3.8 Max (0902)",
-      "Qwen3.8-Flash-Next",
-      "Qwen3.8 27B (Xhigh)"
+      "Qwen3.8 27B (Xhigh)",
+      "Qwen3.8-Flash-Next"
     ],
     "limits": "Access to flagship Qwen models with fast inference.",
     "last_synced_at": "2026-11-23T11:03:30.688Z"
@@ -1363,16 +1341,16 @@
     "annualDiscount": true,
     "isPerSeat": false,
     "models": [
-      "cohere/north-mini-code",
       "cohere/command-a-plus",
       "cohere/tiny-aya-global",
-      "cohere/command-a"
+      "cohere/command-a",
+      "cohere/north-mini-code"
     ],
     "rawModels": [
-      "North Mini Code",
       "Command A+",
       "Tiny Aya Global",
-      "Command A"
+      "Command A",
+      "North Mini Code"
     ],
     "limits": "Access to Command R and R+ models with enterprise grounding.",
     "last_synced_at": "2026-11-23T11:03:30.688Z"

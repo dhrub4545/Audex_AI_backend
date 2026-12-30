@@ -2,16 +2,21 @@ const cron = require('node-cron');
 const fs = require('fs');
 const path = require('path');
 const cache = require('../services/cacheService');
+const { getRawData, invalidateRawDataCache } = require('../services/rankStorage');
 const { syncArtificialAnalysis } = require('../services/artificialAnalysisSync');
 const { runDailyRankingPipeline } = require('../services/dailyRankingPipeline');
 const { syncSubscriptionTiers } = require('../services/subscriptionTierSync');
 
+let schedulerInitialized = false;
+
 async function invalidateAllCaches() {
   try {
+    invalidateRawDataCache();
     await cache.del('audex:models:all_docs');
     await cache.del('audex:models:list');
     await cache.del('audex:tiers:list');
     await cache.del('audex:tiers:raw');
+    await cache.del('audex:raw_data');
     await cache.del('audex:analysis:raw_data');
     await cache.del('audex:audit:sample');
     await cache.del('audex:audit:doc:sample_audit_2026');
@@ -23,10 +28,15 @@ async function invalidateAllCaches() {
 }
 
 function initScheduler() {
-  if (process.env.VERCEL) {
-    console.log('⏰ Ingestion Scheduler: Running on Vercel. Background node-cron disabled in favor of Vercel Crons (/api/audits/cron/sync).');
+  if (schedulerInitialized) {
     return;
   }
+  if (process.env.VERCEL) {
+    console.log('⏰ Ingestion Scheduler: Running on Vercel. Background node-cron disabled in favor of Vercel Crons (/api/audits/cron/sync).');
+    schedulerInitialized = true;
+    return;
+  }
+  schedulerInitialized = true;
 
   console.log('⏰ Ingestion Scheduler: Initializing background cron jobs...');
 
@@ -69,13 +79,12 @@ function initScheduler() {
   // 4. Trigger automated synchronization on startup if data is missing, stale (> 1h), or RUN_INITIAL_SYNC is true
   (async () => {
     try {
-      const rawPath = path.join(__dirname, '../data/raw_data.json');
+      const existingRaw = await getRawData();
       let shouldSync = false;
-      if (!fs.existsSync(rawPath)) {
+      if (!existingRaw || !existingRaw.fetched_at_utc) {
         shouldSync = true;
       } else {
-        const stats = fs.statSync(rawPath);
-        const ageHours = (Date.now() - stats.mtimeMs) / (1000 * 60 * 60);
+        const ageHours = (Date.now() - new Date(existingRaw.fetched_at_utc).getTime()) / (1000 * 60 * 60);
         if (ageHours > 1 || process.env.RUN_INITIAL_SYNC === 'true') {
           shouldSync = true;
         }

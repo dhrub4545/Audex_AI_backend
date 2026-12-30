@@ -9,6 +9,29 @@ const RAW_DATA_PATH = path.join(__dirname, '../data/raw_data.json');
 const SUBSCRIPTION_TIERS_PATH = path.join(__dirname, '../data/subscription_tiers.json');
 
 const CACHE_TTL_SECONDS = 30 * 60; // 30 minutes TTL in L1 Memory / L2 Redis
+const RAW_DATA_STALE_CHECK_MS = 60 * 1000; // Re-check MongoDB updated_at at most once per minute
+
+// Tracks last known MongoDB RankData(key:'raw_data').updated_at for cross-instance freshness
+const rawDataCacheState = {
+  updatedAtMs: 0,
+  checkedAtMs: 0
+};
+
+function stripNullFields(obj) {
+  if (!obj || typeof obj !== 'object') return null;
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== null && v !== undefined && !(typeof v === 'number' && isNaN(v))) {
+      out[k] = v;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+function invalidateRawDataCache() {
+  rawDataCacheState.updatedAtMs = 0;
+  rawDataCacheState.checkedAtMs = 0;
+}
 
 /**
  * Save rank category data to Cache, MongoDB Atlas and ephemeral disk cache.
@@ -90,44 +113,41 @@ async function getRankCategory(categoryKey) {
 }
 
 /**
- * Prunes large rawData payload to fit well within MongoDB 16MB BSON limit.
+ * Prunes null/unused fields from rawData payload so it fits comfortably
+ * inside MongoDB's 16MB BSON limit while preserving all Market Intel & audit fields.
  */
 function pruneRawDataForDb(rawData) {
   if (!rawData) return null;
 
-  // Prune categories to essential fields so document fits comfortably in MongoDB 16MB limit
   const prunedCategories = {};
   if (rawData.categories) {
     for (const [catKey, catList] of Object.entries(rawData.categories)) {
       if (Array.isArray(catList)) {
-        prunedCategories[catKey] = catList.map(m => ({
-          rank: m.rank,
-          slug: m.slug,
-          name: m.name,
-          organization: m.organization || m.model_creator?.name || 'Unknown',
-          rating: m.rating || null,
-          pricing: m.pricing || null,
-          evaluations: m.evaluations ? {
-            artificial_analysis_intelligence_index: m.evaluations.artificial_analysis_intelligence_index,
-            artificial_analysis_coding_index: m.evaluations.artificial_analysis_coding_index,
-            artificial_analysis_math_index: m.evaluations.artificial_analysis_math_index,
-            livebench_math: m.evaluations.livebench_math,
-            aime: m.evaluations.aime,
-            livecodebench: m.evaluations.livecodebench,
-            gpqa: m.evaluations.gpqa,
-            hle: m.evaluations.hle
-          } : null,
-          category_scores: m.category_scores ? {
-            overall: m.category_scores.overall,
-            coding: m.category_scores.coding,
-            math: m.category_scores.math,
-            reasoning: m.category_scores.reasoning,
-            fast: m.category_scores.fast
-          } : null,
-          median_output_tokens_per_second: m.median_output_tokens_per_second || null,
-          median_time_to_first_token_seconds: m.median_time_to_first_token_seconds || null,
-          context_length: m.context_length || null
-        }));
+        prunedCategories[catKey] = catList.map(m => {
+          const entry = {
+            rank: m.rank,
+            slug: m.slug,
+            name: m.name,
+            organization: m.organization || m.model_creator?.name || 'Unknown'
+          };
+          if (m.modelId) entry.modelId = m.modelId;
+          if (m.rating !== null && m.rating !== undefined) entry.rating = m.rating;
+          if (m.pricing) {
+            const p = stripNullFields({
+              price_1m_input_tokens: m.pricing.price_1m_input_tokens,
+              price_1m_output_tokens: m.pricing.price_1m_output_tokens
+            });
+            if (p) entry.pricing = p;
+          }
+          const evals = stripNullFields(m.evaluations);
+          if (evals) entry.evaluations = evals;
+          const catScores = stripNullFields(m.category_scores);
+          if (catScores) entry.category_scores = catScores;
+          if (m.median_output_tokens_per_second) entry.median_output_tokens_per_second = m.median_output_tokens_per_second;
+          if (m.median_time_to_first_token_seconds) entry.median_time_to_first_token_seconds = m.median_time_to_first_token_seconds;
+          if (m.context_length) entry.context_length = m.context_length;
+          return entry;
+        });
       }
     }
   }
@@ -138,28 +158,28 @@ function pruneRawDataForDb(rawData) {
     sources: {
       llms: {
         status: rawData.sources?.llms?.status || 200,
-        data: (rawData.sources?.llms?.data || []).map(m => ({
-          slug: m.slug,
-          name: m.name,
-          creator: m.creator || m.model_creator?.name || m.organization || 'Unknown',
-          model_creator: m.model_creator || { name: m.creator || 'Unknown' },
-          release_date: m.release_date,
-          pricing: m.pricing || null,
-          evaluations: m.evaluations || null,
-          intelligence_index: m.intelligence_index,
-          coding_index: m.coding_index,
-          math_index: m.math_index,
-          gpqa: m.gpqa,
-          hle: m.hle,
-          throughput: m.throughput || m.median_output_tokens_per_second || null,
-          ttft: m.ttft || m.median_time_to_first_token_seconds || null,
-          median_output_tokens_per_second: m.median_output_tokens_per_second || m.throughput || null,
-          median_time_to_first_token_seconds: m.median_time_to_first_token_seconds || m.ttft || null,
-          context_length: m.context_length || null,
-          inputCost: m.inputCost,
-          outputCost: m.outputCost,
-          blendedPrice: m.blendedPrice
-        }))
+        data: (rawData.sources?.llms?.data || []).map(m => {
+          const item = {
+            slug: m.slug,
+            name: m.name,
+            organization: m.organization || m.model_creator?.name || m.creator || 'Unknown',
+            model_creator: m.model_creator || { name: m.organization || m.creator || 'Unknown' }
+          };
+          if (m.modelId) item.modelId = m.modelId;
+          if (m.release_date) item.release_date = m.release_date;
+          if (m.rating !== null && m.rating !== undefined) item.rating = m.rating;
+          if (m.rank !== null && m.rank !== undefined) item.rank = m.rank;
+          const pricing = stripNullFields(m.pricing);
+          if (pricing) item.pricing = pricing;
+          const evals = stripNullFields(m.evaluations);
+          if (evals) item.evaluations = evals;
+          const tps = m.median_output_tokens_per_second ?? m.throughput;
+          const ttft = m.median_time_to_first_token_seconds ?? m.ttft;
+          if (tps !== null && tps !== undefined) item.median_output_tokens_per_second = tps;
+          if (ttft !== null && ttft !== undefined) item.median_time_to_first_token_seconds = ttft;
+          if (m.context_length !== null && m.context_length !== undefined) item.context_length = m.context_length;
+          return item;
+        })
       },
       text_to_image: rawData.sources?.text_to_image || [],
       image_editing: rawData.sources?.image_editing || [],
@@ -175,18 +195,29 @@ function pruneRawDataForDb(rawData) {
  * Save raw_data JSON payload to Cache, MongoDB Atlas and local disk asynchronously.
  */
 async function saveRawData(rawData) {
-  // Update multi-tier cache
+  const nowDate = new Date();
+  // Update multi-tier cache and invalidate derived caches
   await cache.set('audex:raw_data', rawData, CACHE_TTL_SECONDS);
+  await cache.del('audex:analysis:raw_data');
+  await cache.del('audex:models:all_docs');
+  await cache.del('audex:models:list');
+  rawDataCacheState.updatedAtMs = nowDate.getTime();
+  rawDataCacheState.checkedAtMs = nowDate.getTime();
 
   // 1. Save to MongoDB Atlas if connected
   if (mongoose.connection.readyState === 1) {
     try {
       const payloadToSave = pruneRawDataForDb(rawData);
-      await RankData.findOneAndUpdate(
+      const saved = await RankData.findOneAndUpdate(
         { key: 'raw_data' },
-        { data: payloadToSave, updated_at: new Date() },
+        { data: payloadToSave, updated_at: nowDate },
         { upsert: true, new: true }
       );
+      if (saved?.updated_at) {
+        rawDataCacheState.updatedAtMs = new Date(saved.updated_at).getTime();
+      }
+      const approxBytes = Buffer.byteLength(JSON.stringify(payloadToSave));
+      console.log(`💾 Saved raw_data to MongoDB Atlas (${(approxBytes / 1024 / 1024).toFixed(2)} MB)`);
     } catch (err) {
       console.warn('⚠️ MongoDB RawData save warning:', err.message);
     }
@@ -208,12 +239,31 @@ async function saveRawData(rawData) {
 }
 
 /**
- * Get raw_data JSON payload: Multi-tier Cache -> MongoDB Atlas -> local disk -> /tmp.
+ * Get raw_data JSON payload: Multi-tier Cache (validated against MongoDB updated_at) -> MongoDB Atlas -> local disk -> /tmp.
  */
 async function getRawData() {
-  // Check multi-tier cache (L1 Memory -> L2 Redis)
+  const now = Date.now();
   const cached = await cache.get('audex:raw_data');
-  if (cached) {
+
+  // If MongoDB is connected and we have a cached copy, verify updated_at at most once per minute
+  // so updates written by backup cron jobs or other serverless instances propagate automatically.
+  if (cached && mongoose.connection.readyState === 1 && (now - rawDataCacheState.checkedAtMs >= RAW_DATA_STALE_CHECK_MS)) {
+    rawDataCacheState.checkedAtMs = now;
+    try {
+      const meta = await RankData.findOne({ key: 'raw_data' }).select('updated_at').lean();
+      if (meta?.updated_at) {
+        const dbUpdatedMs = new Date(meta.updated_at).getTime();
+        if (dbUpdatedMs <= rawDataCacheState.updatedAtMs) {
+          return cached;
+        }
+        // Newer version exists in MongoDB — fall through to reload it
+      } else {
+        return cached;
+      }
+    } catch (_) {
+      return cached;
+    }
+  } else if (cached) {
     return cached;
   }
 
@@ -222,6 +272,8 @@ async function getRawData() {
     try {
       const doc = await RankData.findOne({ key: 'raw_data' }).lean();
       if (doc && doc.data) {
+        rawDataCacheState.updatedAtMs = doc.updated_at ? new Date(doc.updated_at).getTime() : now;
+        rawDataCacheState.checkedAtMs = now;
         await cache.set('audex:raw_data', doc.data, CACHE_TTL_SECONDS);
         return doc.data;
       }
@@ -230,21 +282,32 @@ async function getRawData() {
     }
   }
 
-  // 2. Fallback to local file system asynchronously
+  // 2. Fallback to /tmp if newer than local bundled file (e.g., synced on Vercel when MongoDB read fails)
+  let tmpParsed = null;
+  let tmpMtime = 0;
   try {
-    const content = await fs.promises.readFile(RAW_DATA_PATH, 'utf8');
-    const parsed = JSON.parse(content);
-    await cache.set('audex:raw_data', parsed, CACHE_TTL_SECONDS);
-    return parsed;
+    const stat = await fs.promises.stat('/tmp/raw_data.json');
+    const content = await fs.promises.readFile('/tmp/raw_data.json', 'utf8');
+    tmpParsed = JSON.parse(content);
+    tmpMtime = stat.mtimeMs;
   } catch (_) {}
 
-  // 3. Fallback to /tmp asynchronously
+  // 3. Fallback to local file system asynchronously
+  let localParsed = null;
+  let localMtime = 0;
   try {
-    const content = await fs.promises.readFile('/tmp/raw_data.json', 'utf8');
-    const parsed = JSON.parse(content);
-    await cache.set('audex:raw_data', parsed, CACHE_TTL_SECONDS);
-    return parsed;
+    const stat = await fs.promises.stat(RAW_DATA_PATH);
+    const content = await fs.promises.readFile(RAW_DATA_PATH, 'utf8');
+    localParsed = JSON.parse(content);
+    localMtime = stat.mtimeMs;
   } catch (_) {}
+
+  const chosen = (tmpParsed && (!localParsed || tmpMtime >= localMtime)) ? tmpParsed : localParsed;
+  if (chosen) {
+    rawDataCacheState.checkedAtMs = now;
+    await cache.set('audex:raw_data', chosen, CACHE_TTL_SECONDS);
+    return chosen;
+  }
 
   return null;
 }
@@ -334,6 +397,7 @@ module.exports = {
   getRankCategory,
   saveRawData,
   getRawData,
+  invalidateRawDataCache,
   saveSubscriptionTiers,
   getSubscriptionTiers
 };

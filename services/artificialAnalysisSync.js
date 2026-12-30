@@ -5,7 +5,8 @@ const Model = require('../models/Model');
 const { saveRawData, getRankCategory } = require('./rankStorage');
 const { ALL_30_CATEGORIES, normalizeModelId, normalizeCreatorSlug } = require('../audex-ai/algorithms/overall_score');
 
-async function syncArtificialAnalysis(scrapedModels = null) {
+async function syncArtificialAnalysis(scrapedModels = null, options = {}) {
+  const { skipSubscriptionSync = false } = options || {};
   console.log('🔄 Local Data Sync: Synchronizing Artificial Analysis models & updating raw_data.json...');
 
   // If scrapedModels is not passed, attempt to fetch live from Artificial Analysis scraper
@@ -36,9 +37,21 @@ async function syncArtificialAnalysis(scrapedModels = null) {
     ...categoryFiles.map(f => f.replace('.json', ''))
   ]);
 
-  for (const categoryName of categoryNamesToLoad) {
-    try {
-      const data = await getRankCategory(categoryName);
+  const categoryNamesList = Array.from(categoryNamesToLoad);
+  const LOAD_BATCH_SIZE = 10;
+  for (let i = 0; i < categoryNamesList.length; i += LOAD_BATCH_SIZE) {
+    const batch = categoryNamesList.slice(i, i + LOAD_BATCH_SIZE);
+    const results = await Promise.all(batch.map(async (categoryName) => {
+      try {
+        const data = await getRankCategory(categoryName);
+        return { categoryName, data };
+      } catch (err) {
+        console.error(`⚠️ Error loading rank data for [${categoryName}]:`, err.message);
+        return { categoryName, data: null };
+      }
+    }));
+
+    for (const { categoryName, data } of results) {
       if (Array.isArray(data) && data.length > 0) {
         categories[categoryName] = data.map(item => {
           const creatorName = item.organization || item.model_creator?.name || 'Independent';
@@ -75,8 +88,6 @@ async function syncArtificialAnalysis(scrapedModels = null) {
           }
         }
       }
-    } catch (err) {
-      console.error(`⚠️ Error loading rank data for [${categoryName}]:`, err.message);
     }
   }
 
@@ -214,17 +225,22 @@ async function syncArtificialAnalysis(scrapedModels = null) {
     syncedModels.push(modelData);
   }
 
-  // Purge existing models from MongoDB collection and insert ONLY the freshly fetched models
+  // Atomically upsert fresh models and remove stale ones (never leaves MongoDB empty on transient error)
   if (mongoose.connection.readyState === 1 && syncedModels.length > 0) {
     try {
-      const prevCount = await Model.countDocuments();
-      console.log(`🗑️ Database Sync: Purging all ${prevCount} previous models from MongoDB to retain ONLY fresh Artificial Analysis list...`);
-      await Model.deleteMany({});
-      console.log(`📥 Database Sync: Inserting ONLY the ${syncedModels.length} newly fetched models into MongoDB...`);
-      await Model.insertMany(syncedModels, { ordered: false });
-      console.log(`✅ Database Sync: MongoDB collection refreshed with ONLY the ${syncedModels.length} new models.`);
+      const freshIds = syncedModels.map(m => m._id);
+      const ops = syncedModels.map(modelDoc => ({
+        replaceOne: {
+          filter: { _id: modelDoc._id },
+          replacement: modelDoc,
+          upsert: true
+        }
+      }));
+      await Model.bulkWrite(ops, { ordered: false });
+      const deleteResult = await Model.deleteMany({ _id: { $nin: freshIds } });
+      console.log(`✅ Database Sync: Upserted ${syncedModels.length} models in MongoDB (removed ${deleteResult.deletedCount || 0} stale).`);
     } catch (dbErr) {
-      console.error('⚠️ Database Sync: Error replacing models in MongoDB:', dbErr.message);
+      console.error('⚠️ Database Sync: Error updating models in MongoDB:', dbErr.message);
     }
   }
 
@@ -280,6 +296,10 @@ async function syncArtificialAnalysis(scrapedModels = null) {
     const tps = m.performanceByPromptType?.medium?.medianOutputSpeed || m.timescaleData?.medianOutputSpeed || m.medianOutputSpeed || m.median_output_tokens_per_second || null;
     const ttft = m.performanceByPromptType?.medium?.medianTimeToFirstAnswerToken || m.performanceByPromptType?.medium?.medianTimeToFirstChunk || m.timescaleData?.medianTimeToFirstChunk || m.medianTimeToFirstAnswerToken || m.median_time_to_first_token_seconds || null;
 
+    const hleDiamondRaw = m.hleDiamond !== undefined && m.hleDiamond !== null ? parseFloat(m.hleDiamond) : (m.evaluations?.hle_diamond !== undefined && m.evaluations?.hle_diamond !== null ? parseFloat(m.evaluations.hle_diamond) : (rankedInfo?.evaluations?.hle_diamond !== undefined && rankedInfo?.evaluations?.hle_diamond !== null ? parseFloat(rankedInfo.evaluations.hle_diamond) : null));
+    const fc20Raw = m.frontierCode20 ?? m.evaluations?.frontier_code_20 ?? rankedInfo?.evaluations?.frontier_code_20 ?? null;
+    const tb40Raw = m.terminalBench40 ?? m.evaluations?.terminal_bench_40 ?? rankedInfo?.evaluations?.terminal_bench_40 ?? null;
+
     return {
       slug: slug,
       modelId: modelId,
@@ -298,6 +318,7 @@ async function syncArtificialAnalysis(scrapedModels = null) {
         artificial_analysis_intelligence_index: intel !== null && !isNaN(intel) ? intel : null,
         artificial_analysis_coding_index: coding !== null && !isNaN(coding) ? coding : null,
         artificial_analysis_math_index: math !== null && !isNaN(math) ? math : null,
+        hle_diamond: hleDiamondRaw !== null && !isNaN(hleDiamondRaw) ? (hleDiamondRaw <= 1 ? hleDiamondRaw * 100 : hleDiamondRaw) : null,
         gpqa: gpqa !== null && !isNaN(gpqa) ? (gpqa <= 1 ? gpqa * 100 : gpqa) : null,
         hle: hle !== null && !isNaN(hle) ? (hle <= 1 ? hle * 100 : hle) : null,
         ifbench: ifbench !== null && !isNaN(ifbench) ? (ifbench <= 1 ? ifbench * 100 : ifbench) : null,
@@ -306,6 +327,8 @@ async function syncArtificialAnalysis(scrapedModels = null) {
         scicode: scicode !== null && !isNaN(scicode) ? (scicode <= 1 ? scicode * 100 : scicode) : null,
         mmlu_pro: mmmuPro !== null && !isNaN(mmmuPro) ? (mmmuPro <= 1 ? mmmuPro * 100 : mmmuPro) : null,
         coding_agent_index: codingAgents,
+        frontier_code_20: fc20Raw !== null && !isNaN(parseFloat(fc20Raw)) ? (parseFloat(fc20Raw) <= 1 ? Math.round(parseFloat(fc20Raw) * 100) : parseFloat(fc20Raw)) : null,
+        terminal_bench_40: tb40Raw !== null && !isNaN(parseFloat(tb40Raw)) ? (parseFloat(tb40Raw) <= 1 ? Math.round(parseFloat(tb40Raw) * 100) : parseFloat(tb40Raw)) : null,
         terminalbench_v2_1: tb !== null && !isNaN(tb) ? (tb <= 1 ? tb * 100 : tb) : null
       },
       median_output_tokens_per_second: tps ? parseFloat(tps) : null,
@@ -361,12 +384,14 @@ async function syncArtificialAnalysis(scrapedModels = null) {
   await saveRawData(rawData);
 
   // Automatically keep SaaS subscription tiers synchronized with the freshly ingested models
-  try {
-    const { syncSubscriptionTiers } = require('./subscriptionTierSync');
-    await syncSubscriptionTiers(syncedModels);
-    console.log('💳 Local Data Sync: Auto-synchronized SaaS subscription tiers with live models.');
-  } catch (tierErr) {
-    console.warn('⚠️ Local Data Sync: Subscription tier auto-sync warning:', tierErr.message);
+  if (!skipSubscriptionSync) {
+    try {
+      const { syncSubscriptionTiers } = require('./subscriptionTierSync');
+      await syncSubscriptionTiers(syncedModels);
+      console.log('💳 Local Data Sync: Auto-synchronized SaaS subscription tiers with live models.');
+    } catch (tierErr) {
+      console.warn('⚠️ Local Data Sync: Subscription tier auto-sync warning:', tierErr.message);
+    }
   }
 
   console.log(`✅ Local Data Sync: Successfully synchronized ${syncedModels.length} models and ${Object.keys(trimmedCategories).length} categories.`);

@@ -6,6 +6,45 @@ const vm = require('vm');
 const CACHE_FILE = path.join(__dirname, '../data/livebench_math_cache.json');
 
 const LIVEBENCH_BASE = 'https://raw.githubusercontent.com/LiveBench/livebench.github.io/main';
+const LIVEBENCH_PUBLIC_API = 'https://api.github.com/repos/LiveBench/livebench.github.io/contents/public';
+const FALLBACK_RELEASES = ['2026_01_08', '2026_06_25'];
+
+/**
+ * Dynamically discovers the latest LiveBench release table/categories dates from GitHub.
+ * Falls back to FALLBACK_RELEASES if the GitHub API is unreachable or rate-limited.
+ */
+async function discoverLiveBenchReleases() {
+  try {
+    const res = await axios.get(LIVEBENCH_PUBLIC_API, {
+      headers: { 'User-Agent': 'AudexAI-Pipeline' },
+      timeout: 8000
+    });
+    if (Array.isArray(res.data)) {
+      const tableDates = new Set();
+      const categoryDates = new Set();
+      for (const entry of res.data) {
+        const name = entry?.name || '';
+        const tMatch = name.match(/^table_(\d{4}_\d{2}_\d{2})\.csv$/);
+        if (tMatch) tableDates.add(tMatch[1]);
+        const cMatch = name.match(/^categories_(\d{4}_\d{2}_\d{2})\.json$/);
+        if (cMatch) categoryDates.add(cMatch[1]);
+      }
+      const sortedTables = Array.from(tableDates).sort();
+      const sortedCats = Array.from(categoryDates).sort();
+      if (sortedTables.length > 0 && sortedCats.length > 0) {
+        const latestReleases = sortedTables.slice(-2);
+        const latestCat = sortedCats[sortedCats.length - 1];
+        return { releases: latestReleases, categoriesDate: latestCat };
+      }
+    }
+  } catch (err) {
+    console.warn('⚠️ LiveBench release discovery fallback:', err.message);
+  }
+  return {
+    releases: FALLBACK_RELEASES,
+    categoriesDate: FALLBACK_RELEASES[FALLBACK_RELEASES.length - 1]
+  };
+}
 
 function normalizeKey(str) {
   return (str || '')
@@ -79,21 +118,22 @@ function matchLiveBenchToAA(liveId, liveInfo, aaModels) {
 async function scrapeLiveBenchMath(aaModels = null) {
   console.log('📐 LiveBench Math: Fetching latest benchmark data from LiveBench AI (https://livebench.ai)...');
 
-  let csv26Data = null;
-  let csv01Data = null;
+  let releaseCsvPairs = [];
   let categoriesData = null;
   let modelLinksCode = null;
 
   try {
-    const [c26Res, c01Res, catRes, metaRes] = await Promise.all([
-      axios.get(`${LIVEBENCH_BASE}/public/table_2026_06_25.csv`, { timeout: 10000 }),
-      axios.get(`${LIVEBENCH_BASE}/public/table_2026_01_08.csv`, { timeout: 10000 }),
-      axios.get(`${LIVEBENCH_BASE}/public/categories_2026_06_25.json`, { timeout: 10000 }),
+    const { releases, categoriesDate } = await discoverLiveBenchReleases();
+    const [csvResponses, catRes, metaRes] = await Promise.all([
+      Promise.all(releases.map(async (rel) => {
+        const res = await axios.get(`${LIVEBENCH_BASE}/public/table_${rel}.csv`, { timeout: 10000 });
+        return { release: rel, csv: res.data };
+      })),
+      axios.get(`${LIVEBENCH_BASE}/public/categories_${categoriesDate}.json`, { timeout: 10000 }),
       axios.get(`${LIVEBENCH_BASE}/src/Table/modelLinks.js`, { timeout: 10000 })
     ]);
 
-    csv26Data = c26Res.data;
-    csv01Data = c01Res.data;
+    releaseCsvPairs = csvResponses;
     categoriesData = catRes.data;
     modelLinksCode = metaRes.data;
   } catch (netErr) {
@@ -161,13 +201,17 @@ async function scrapeLiveBenchMath(aaModels = null) {
     return map;
   }
 
-  const map01 = parseCSV(csv01Data);
-  const map26 = parseCSV(csv26Data);
-
-  // Combine: latest 2026-06-25 release overrides 2026-01-08 for same model
-  const combined = new Map(map01);
-  for (const [k, v] of map26) {
-    combined.set(k, { ...v, release: '2026-06-25' });
+  // Combine in chronological order so newer releases override older ones for the same model
+  const combined = new Map();
+  let defaultReleaseLabel = '2026-01-08';
+  for (let i = 0; i < releaseCsvPairs.length; i++) {
+    const { release, csv } = releaseCsvPairs[i];
+    const releaseLabel = release.replace(/_/g, '-');
+    if (i === 0) defaultReleaseLabel = releaseLabel;
+    const parsedMap = parseCSV(csv);
+    for (const [k, v] of parsedMap) {
+      combined.set(k, { ...v, release: releaseLabel });
+    }
   }
 
   // Load AA models if not provided
@@ -244,7 +288,7 @@ async function scrapeLiveBenchMath(aaModels = null) {
       deprecated: false,
       unroundedAverage: liveEntry.unrounded,
       livebench_raw_id: modelId,
-      livebench_release: liveEntry.release || '2026-01-08'
+      livebench_release: liveEntry.release || defaultReleaseLabel
     });
   }
 

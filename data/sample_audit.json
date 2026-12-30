@@ -1,7 +1,7 @@
 {
   "_id": "sample_audit_2026",
   "userId": "sample_user",
-  "createdAt": "2026-11-24T06:55:45.530Z",
+  "createdAt": "2026-12-30T05:54:09.010Z",
   "teamSize": 12,
   "useCase": "Coding & Mixed Workloads",
   "optimizationGoal": "performance",
@@ -12,12 +12,12 @@
   "tierUsed": "pro",
   "selectedOptions": {
     "0": "subscription",
-    "1": "api",
+    "1": "subscription",
     "2": "api",
-    "3": "api",
-    "4": "api",
+    "3": "subscription",
+    "4": "subscription",
     "5": "api",
-    "6": "subscription"
+    "6": "api"
   },
   "allocations": [
     {
@@ -34,10 +34,10 @@
       "baselineModelId": "openai/codex-gpt-6-2-sol-xhigh",
       "baselineModelName": "Codex - GPT-6.2 Sol (xhigh)",
       "baselineModels": [
-        "Codex - GPT-6.2 Astra (max)",
+        "Codex - GPT-6.3 Astra (max)",
+        "Codex - GPT-6.2 Astra (xhigh)",
         "Codex - GPT-6.2 Sol (xhigh)",
-        "Astra for Law 6.2 (Max)",
-        "GPT-6.1 Sol (Xhigh)",
+        "Codex - GPT-6 Astra (max)",
         "Codex - GPT-6 Luna (max)"
       ]
     },
@@ -55,10 +55,10 @@
       "baselineModelId": "anthropic/claude-code-claude-sonnet-5-5-max",
       "baselineModelName": "Claude Code - Claude Sonnet 5.5 (max)",
       "baselineModels": [
+        "Claude Code - GPT-6 Luna (max)",
         "Claude Code - Claude Fable 5.2 (xhigh)",
-        "Claude Code - Claude Sonnet 5.5 (max)",
-        "Claude Code - Claude Fable 5.1 (max)",
-        "Claude Sonnet 5 (Max)"
+        "Claude Code - Claude Sonnet 5.6 (max)",
+        "Claude Code - Claude Sonnet 5.5 (max)"
       ]
     },
     {
@@ -112,9 +112,8 @@
       "baselineModelName": "Mistral Vibe - Mistral Large 4 (high)",
       "baselineModels": [
         "Mistral Vibe - Mistral Large 4 (high)",
-        "Mistral Medium 3.5",
-        "Devstral 2",
-        "Mistral Large 3"
+        "Mistral Vibe - Mistral Large 4 (medium)",
+        "Pixtral Large"
       ]
     },
     {
@@ -126,15 +125,15 @@
       "purpose": "Research",
       "pricePerSeat": 7.99,
       "currentCost": 7.99,
-      "topModelId": "meta-llama/muse-wonder-full",
-      "topModelName": "Muse Wonder Full (Max)",
-      "baselineModelId": "meta-llama/muse-wonder-full",
-      "baselineModelName": "Muse Wonder Full (Max)",
+      "topModelId": "meta/muse-code-muse-wonder-full-max",
+      "topModelName": "Muse Code - Muse Wonder Full (max)",
+      "baselineModelId": "meta/muse-code-muse-wonder-full-max",
+      "baselineModelName": "Muse Code - Muse Wonder Full (max)",
       "baselineModels": [
-        "Muse Wonder Full (Max)",
-        "Hermes 4 - Llama-3.1 405B (Reasoning)",
         "Llama 3.1 Nemotron Ultra 253B v1 (Reasoning)",
-        "Muse Code - Muse Wonder Full (max)"
+        "Muse Code - Muse Wonder Full (max)",
+        "Muse Wonder Full (Max)",
+        "Llama 3.1 Instruct 405B"
       ]
     },
     {
@@ -146,28 +145,28 @@
       "purpose": "Mixed",
       "pricePerSeat": 0,
       "currentCost": 0,
-      "topModelId": "deepseek/deepseek-harness-deepseek-v4-1-flash-1017-max",
-      "topModelName": "DeepSeek Harness - DeepSeek V4.1 Flash 1017 (max)",
-      "baselineModelId": "deepseek/deepseek-harness-deepseek-v4-1-flash-1017-max",
-      "baselineModelName": "DeepSeek Harness - DeepSeek V4.1 Flash 1017 (max)",
+      "topModelId": "deepseek/dsh-deepseek-v4-1-flash-1214-max",
+      "topModelName": "DSH - DeepSeek V4.1 Flash 1214 (max)",
+      "baselineModelId": "deepseek/dsh-deepseek-v4-1-flash-1214-max",
+      "baselineModelName": "DSH - DeepSeek V4.1 Flash 1214 (max)",
       "baselineModels": [
-        "DeepSeek Harness - DeepSeek V4.1 Flash 1017 (max)",
+        "DSH - DeepSeek V4.1 Flash 1214 (max)",
+        "DeepSeek V4.1 Flash 1214 (Max)",
         "DeepSeek V4 Flash Vision (Max)",
         "DeepSeek V4 Pro 0813 (Max)",
-        "DeepSeek V4 Flash 0731 (Max)",
-        "DeepSeek V3.2 (Non-reasoning)"
+        "DeepSeek V4 Flash 0420 (Max)"
       ]
     }
   ],
   "savings": {
-    "totalMonthly": 224.31,
-    "totalAnnual": 2691.72,
-    "totalOptimizedSpend": 163.65,
-    "percentageSavings": 57.8,
-    "apiMonthly": 192.95,
-    "apiAnnual": 2315.4,
-    "subMonthly": 131.01,
-    "subAnnual": 1572.12,
+    "totalMonthly": 301.39,
+    "totalAnnual": 3616.68,
+    "totalOptimizedSpend": 86.57,
+    "percentageSavings": 77.7,
+    "apiMonthly": 160.32,
+    "apiAnnual": 1923.84,
+    "subMonthly": 271.06,
+    "subAnnual": 3252.72,
     "recommendations": [
       {
         "_id": "rec_0",
@@ -176,7 +175,7 @@
         "action": "Select the most suitable option below.",
         "purpose": "Coding",
         "baselineScore": 50,
-        "baselineRank": 30,
+        "baselineRank": 11,
         "monthlySavings": 12.01,
         "isAlreadyOptimized": false,
         "alreadyOptimized": false,
@@ -188,7 +187,7 @@
           "name": "Antigravity CLI - Gemini 4 Neon (xhigh)",
           "modelId": "google/antigravity-cli-gemini-4-neon-xhigh",
           "performance_score": 59,
-          "category_rank": 1,
+          "category_rank": 2,
           "action": "Transition active users to direct API keys using Antigravity CLI - Gemini 4 Neon (xhigh).",
           "statusText": "",
           "isAlreadyOptimized": false,
@@ -211,16 +210,16 @@
           "savings": 12.01,
           "limits": "Includes Facebook Plus, Instagram Plus, and WhatsApp Plus benefits at a discounted price[reference:8]. More monthly AI usage allowance for eligible AI features[reference:9]. More advanced reasoning with Thinking mode[reference:10]. Currently in limited testing in select locations[reference:11][reference:12].",
           "includedModels": [
-            "Muse Wonder Full (Max)",
-            "Hermes 4 - Llama-3.1 405B (Reasoning)",
             "Llama 3.1 Nemotron Ultra 253B v1 (Reasoning)",
-            "Muse Code - Muse Wonder Full (max)"
+            "Muse Code - Muse Wonder Full (max)",
+            "Muse Wonder Full (Max)",
+            "Llama 3.1 Instruct 405B"
           ],
           "modelId": "meta/muse-code-muse-wonder-full-max",
           "topModelId": "meta/muse-code-muse-wonder-full-max",
           "topModelName": "Muse Code - Muse Wonder Full (max)",
           "performance_score": 54,
-          "category_rank": 16,
+          "category_rank": 7,
           "action": "Migrate to the Meta One Plus subscription.",
           "statusText": "",
           "alreadyOptimized": false,
@@ -239,7 +238,7 @@
           "provider": "OpenAI",
           "modelName": "Codex - GPT-6.2 Sol (xhigh)",
           "performance_score": 50,
-          "category_rank": 30
+          "category_rank": 11
         }
       },
       {
@@ -249,8 +248,8 @@
         "action": "Select the most suitable option below.",
         "purpose": "Coding",
         "baselineScore": 56,
-        "baselineRank": 10,
-        "monthlySavings": 15.63,
+        "baselineRank": 31,
+        "monthlySavings": 60.05,
         "isAlreadyOptimized": false,
         "alreadyOptimized": false,
         "statusText": "",
@@ -261,7 +260,7 @@
           "name": "Antigravity CLI - Gemini 4 Neon (xhigh)",
           "modelId": "google/antigravity-cli-gemini-4-neon-xhigh",
           "performance_score": 59,
-          "category_rank": 1,
+          "category_rank": 2,
           "action": "Transition active users to direct API keys using Antigravity CLI - Gemini 4 Neon (xhigh).",
           "statusText": "",
           "isAlreadyOptimized": false,
@@ -279,27 +278,27 @@
         },
         "subscriptionOption": {
           "_id": "rec_sub_1",
-          "planName": "Claude Pro",
-          "cost": 100,
-          "savings": 0,
-          "limits": "More usage than Free plan. Access to unlimited projects.",
+          "planName": "Meta One Plus",
+          "cost": 39.95,
+          "savings": 60.05,
+          "limits": "Includes Facebook Plus, Instagram Plus, and WhatsApp Plus benefits at a discounted price[reference:8]. More monthly AI usage allowance for eligible AI features[reference:9]. More advanced reasoning with Thinking mode[reference:10]. Currently in limited testing in select locations[reference:11][reference:12].",
           "includedModels": [
-            "Claude Code - Claude Fable 5.2 (xhigh)",
-            "Claude Code - Claude Sonnet 5.5 (max)",
-            "Claude Code - Claude Fable 5.1 (max)",
-            "Claude Sonnet 5 (Max)"
+            "Llama 3.1 Nemotron Ultra 253B v1 (Reasoning)",
+            "Muse Code - Muse Wonder Full (max)",
+            "Muse Wonder Full (Max)",
+            "Llama 3.1 Instruct 405B"
           ],
-          "modelId": "anthropic/claude-code-claude-sonnet-5-5-max",
-          "topModelId": "anthropic/claude-code-claude-sonnet-5-5-max",
-          "topModelName": "Claude Code - Claude Sonnet 5.5 (max)",
-          "performance_score": 56,
-          "category_rank": 10,
-          "action": "Your current subscription is already the best choice. Keep using it.",
-          "statusText": "The current subscription is already optimized with optimal cost and rank in this category.",
-          "alreadyOptimized": true,
-          "isAlreadyOptimized": true,
-          "recommendedModel": "Claude Pro",
-          "recommendedProvider": "Anthropic"
+          "modelId": "meta/muse-code-muse-wonder-full-max",
+          "topModelId": "meta/muse-code-muse-wonder-full-max",
+          "topModelName": "Muse Code - Muse Wonder Full (max)",
+          "performance_score": 54,
+          "category_rank": 7,
+          "action": "Migrate to the Meta One Plus subscription.",
+          "statusText": "",
+          "alreadyOptimized": false,
+          "isAlreadyOptimized": false,
+          "recommendedModel": "Meta One Plus",
+          "recommendedProvider": "Meta"
         },
         "originalAlloc": {
           "type": "subscription",
@@ -312,7 +311,7 @@
           "provider": "Anthropic",
           "modelName": "Claude Code - Claude Sonnet 5.5 (max)",
           "performance_score": 56,
-          "category_rank": 10
+          "category_rank": 31
         }
       },
       {
@@ -321,8 +320,8 @@
         "issue": "Paying $4.99/mo for 1 active Coding user",
         "action": "Select the most suitable option below.",
         "purpose": "Coding",
-        "baselineScore": 28,
-        "baselineRank": 73,
+        "baselineScore": 76,
+        "baselineRank": 60,
         "monthlySavings": 4.43,
         "isAlreadyOptimized": false,
         "alreadyOptimized": false,
@@ -331,19 +330,19 @@
           "_id": "rec_api_2",
           "cost": 0.56,
           "savings": 4.43,
-          "name": "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
-          "modelId": "anthropic/devin-fusion-cli-claude-opus-5-5-max-gpt-6-luna-high",
-          "performance_score": 58,
-          "category_rank": 5,
-          "action": "Transition active users to direct API keys using Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High.",
+          "name": "Claude Code - SubQ Savant 1.5",
+          "modelId": "anthropic/claude-code-subq-savant-1-5",
+          "performance_score": 51,
+          "category_rank": 9,
+          "action": "Transition active users to direct API keys using Claude Code - SubQ Savant 1.5.",
           "statusText": "",
           "isAlreadyOptimized": false,
           "alreadyOptimized": false,
-          "limits": "Pay-as-you-go rates: $0.10/1M input, $0.50/1M output. Context: 1M.",
+          "limits": "Pay-as-you-go rates: $0.10/1M input, $0.50/1M output. Context: 4M.",
           "includedModels": [
-            "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High"
+            "Claude Code - SubQ Savant 1.5"
           ],
-          "recommendedModel": "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
+          "recommendedModel": "Claude Code - SubQ Savant 1.5",
           "recommendedProvider": "Anthropic",
           "inputCostPerM": 0.1,
           "outputCostPerM": 0.5,
@@ -365,8 +364,8 @@
           "modelId": "google/gemini-3-7-flash",
           "topModelId": "google/gemini-3-7-flash",
           "topModelName": "Gemini 3.7 Flash (High)",
-          "performance_score": 28,
-          "category_rank": 73,
+          "performance_score": 76,
+          "category_rank": 60,
           "action": "Your current subscription is already the best choice. Keep using it.",
           "statusText": "The current subscription is already optimized with optimal cost and rank in this category.",
           "alreadyOptimized": true,
@@ -384,8 +383,8 @@
           "modelId": "",
           "provider": "Google",
           "modelName": "Gemini 3.7 Flash (High)",
-          "performance_score": 28,
-          "category_rank": 73
+          "performance_score": 76,
+          "category_rank": 60
         }
       },
       {
@@ -396,57 +395,56 @@
         "purpose": "Coding",
         "baselineScore": 58,
         "baselineRank": 3,
-        "monthlySavings": 157.5,
+        "monthlySavings": 205,
         "isAlreadyOptimized": false,
         "alreadyOptimized": false,
         "statusText": "",
         "apiOption": {
           "_id": "rec_api_3",
-          "cost": 67.5,
-          "savings": 157.5,
-          "name": "Antigravity CLI - Gemini 4 Neon (xhigh)",
-          "modelId": "google/antigravity-cli-gemini-4-neon-xhigh",
-          "performance_score": 59,
+          "cost": 90,
+          "savings": 135,
+          "name": "Claude Code - Claude Opus 5.6 (max)",
+          "modelId": "anthropic/claude-code-claude-opus-5-6-max",
+          "performance_score": 60,
           "category_rank": 1,
-          "action": "Transition active users to direct API keys using Antigravity CLI - Gemini 4 Neon (xhigh).",
+          "action": "Transition active users to direct API keys using Claude Code - Claude Opus 5.6 (max).",
           "statusText": "",
           "isAlreadyOptimized": false,
           "alreadyOptimized": false,
-          "limits": "Pay-as-you-go rates: $3.00/1M input, $15.00/1M output. Context: 1M.",
+          "limits": "Pay-as-you-go rates: $4.00/1M input, $20.00/1M output. Context: 1M.",
           "includedModels": [
-            "Antigravity CLI - Gemini 4 Neon (xhigh)"
+            "Claude Code - Claude Opus 5.6 (max)"
           ],
-          "recommendedModel": "Antigravity CLI - Gemini 4 Neon (xhigh)",
-          "recommendedProvider": "Google",
-          "inputCostPerM": 3,
-          "outputCostPerM": 15,
+          "recommendedModel": "Claude Code - Claude Opus 5.6 (max)",
+          "recommendedProvider": "Anthropic",
+          "inputCostPerM": 4,
+          "outputCostPerM": 20,
           "defaultInputTokens": 10000000,
           "defaultOutputTokens": 2500000
         },
         "subscriptionOption": {
           "_id": "rec_sub_3",
-          "planName": "Gemini AI Ultra (100)",
-          "cost": 100,
-          "savings": 125,
-          "limits": "5x higher usage limit than Pro. 20TB cloud storage. YouTube Premium individual plan. Priority access to Google Antigravity. Access to Gemini Spark. Introduced at Google I/O 2026 for developers and power users.",
+          "planName": "Claude Enterprise",
+          "cost": 20,
+          "savings": 205,
+          "limits": "For large businesses operating at scale. Seat price + usage at API rates. $20/seat. Usage cost scales with model and task. Includes admin spend limits, role-based access control, SCIM, audit logs, compliance API, network-level access control, and HIPAA compliance.",
           "includedModels": [
-            "Antigravity CLI - Gemini 4 Neon (xhigh)",
-            "Antigravity CLI - Gemini 4 Hydrogen (xhigh)",
-            "Antigravity CLI - Gemini 4 Carbon (high)",
-            "Antigravity CLI - Gemini 4 Argon (high)",
-            "Gemini 3 Deep Think"
+            "Claude Code - GPT-6 Luna (max)",
+            "Perplexity CLI - Gemini 4 Carbon (high) + Claude Opus 5.5 critic (max)",
+            "Claude Code - Claude Opus 5.6 (max)",
+            "Claude Code - Claude Opus 5.5 (max)"
           ],
-          "modelId": "google/antigravity-cli-gemini-4-neon-xhigh",
-          "topModelId": "google/antigravity-cli-gemini-4-neon-xhigh",
-          "topModelName": "Antigravity CLI - Gemini 4 Neon (xhigh)",
-          "performance_score": 59,
+          "modelId": "anthropic/claude-code-claude-opus-5-6-max",
+          "topModelId": "anthropic/claude-code-claude-opus-5-6-max",
+          "topModelName": "Claude Code - Claude Opus 5.6 (max)",
+          "performance_score": 60,
           "category_rank": 1,
-          "action": "Migrate to the Gemini AI Ultra (100) subscription.",
+          "action": "Migrate to the Claude Enterprise subscription.",
           "statusText": "",
           "alreadyOptimized": false,
           "isAlreadyOptimized": false,
-          "recommendedModel": "Gemini AI Ultra (100)",
-          "recommendedProvider": "Google"
+          "recommendedModel": "Claude Enterprise",
+          "recommendedProvider": "Anthropic"
         },
         "originalAlloc": {
           "type": "api",
@@ -469,31 +467,31 @@
         "action": "Select the most suitable option below.",
         "purpose": "Coding",
         "baselineScore": 41,
-        "baselineRank": 50,
-        "monthlySavings": 28.86,
+        "baselineRank": 60,
+        "monthlySavings": 14,
         "isAlreadyOptimized": false,
         "alreadyOptimized": false,
         "statusText": "",
         "apiOption": {
           "_id": "rec_api_4",
-          "cost": 1.13,
-          "savings": 28.86,
-          "name": "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
-          "modelId": "anthropic/devin-fusion-cli-claude-opus-5-5-max-gpt-6-luna-high",
-          "performance_score": 58,
-          "category_rank": 5,
-          "action": "Transition active users to direct API keys using Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High.",
+          "cost": 22.5,
+          "savings": 7.48,
+          "name": "Claude Code - Claude Sonnet 5.6 (max)",
+          "modelId": "anthropic/claude-code-claude-sonnet-5-6-max",
+          "performance_score": 57,
+          "category_rank": 4,
+          "action": "Transition active users to direct API keys using Claude Code - Claude Sonnet 5.6 (max).",
           "statusText": "",
           "isAlreadyOptimized": false,
           "alreadyOptimized": false,
-          "limits": "Pay-as-you-go rates: $0.10/1M input, $0.50/1M output. Context: 1M.",
+          "limits": "Pay-as-you-go rates: $2.00/1M input, $10.00/1M output. Context: 1M.",
           "includedModels": [
-            "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High"
+            "Claude Code - Claude Sonnet 5.6 (max)"
           ],
-          "recommendedModel": "Devin Fusion CLI - Claude Opus 5.5 Max + GPT-6 Luna High",
+          "recommendedModel": "Claude Code - Claude Sonnet 5.6 (max)",
           "recommendedProvider": "Anthropic",
-          "inputCostPerM": 0.1,
-          "outputCostPerM": 0.5,
+          "inputCostPerM": 2,
+          "outputCostPerM": 10,
           "defaultInputTokens": 5000000,
           "defaultOutputTokens": 1250000
         },
@@ -504,16 +502,16 @@
           "savings": 14,
           "limits": "Includes Facebook Plus, Instagram Plus, and WhatsApp Plus benefits at a discounted price[reference:8]. More monthly AI usage allowance for eligible AI features[reference:9]. More advanced reasoning with Thinking mode[reference:10]. Currently in limited testing in select locations[reference:11][reference:12].",
           "includedModels": [
-            "Muse Wonder Full (Max)",
-            "Hermes 4 - Llama-3.1 405B (Reasoning)",
             "Llama 3.1 Nemotron Ultra 253B v1 (Reasoning)",
-            "Muse Code - Muse Wonder Full (max)"
+            "Muse Code - Muse Wonder Full (max)",
+            "Muse Wonder Full (Max)",
+            "Llama 3.1 Instruct 405B"
           ],
           "modelId": "meta/muse-code-muse-wonder-full-max",
           "topModelId": "meta/muse-code-muse-wonder-full-max",
           "topModelName": "Muse Code - Muse Wonder Full (max)",
           "performance_score": 54,
-          "category_rank": 16,
+          "category_rank": 7,
           "action": "Migrate to the Meta One Plus subscription.",
           "statusText": "",
           "alreadyOptimized": false,
@@ -532,7 +530,7 @@
           "provider": "Mistral",
           "modelName": "Mistral Vibe - Mistral Large 4 (high)",
           "performance_score": 41,
-          "category_rank": 50
+          "category_rank": 60
         }
       },
       {
@@ -552,7 +550,7 @@
           "cost": 2.09,
           "savings": 5.9,
           "name": "Step 5 Preview",
-          "modelId": "stepfun/step-5",
+          "modelId": "stepfun/step-5-preview",
           "performance_score": 88,
           "category_rank": 2,
           "action": "Transition active users to direct API keys using Step 5 Preview.",
@@ -577,14 +575,14 @@
           "savings": 0,
           "limits": "Includes Facebook Plus, Instagram Plus, and WhatsApp Plus benefits at a discounted price[reference:8]. More monthly AI usage allowance for eligible AI features[reference:9]. More advanced reasoning with Thinking mode[reference:10]. Currently in limited testing in select locations[reference:11][reference:12].",
           "includedModels": [
-            "Muse Wonder Full (Max)",
-            "Hermes 4 - Llama-3.1 405B (Reasoning)",
             "Llama 3.1 Nemotron Ultra 253B v1 (Reasoning)",
-            "Muse Code - Muse Wonder Full (max)"
+            "Muse Code - Muse Wonder Full (max)",
+            "Muse Wonder Full (Max)",
+            "Llama 3.1 Instruct 405B"
           ],
-          "modelId": "meta-llama/muse-wonder-full",
-          "topModelId": "meta-llama/muse-wonder-full",
-          "topModelName": "Muse Wonder Full (Max)",
+          "modelId": "meta/muse-code-muse-wonder-full-max",
+          "topModelId": "meta/muse-code-muse-wonder-full-max",
+          "topModelName": "Muse Code - Muse Wonder Full (max)",
           "performance_score": 84,
           "category_rank": 21,
           "action": "Your current subscription is already the best choice. Keep using it.",
@@ -603,7 +601,7 @@
           "currentCost": 7.99,
           "modelId": "",
           "provider": "Meta",
-          "modelName": "Muse Wonder Full (Max)",
+          "modelName": "Muse Code - Muse Wonder Full (max)",
           "performance_score": 84,
           "category_rank": 21
         }
@@ -614,57 +612,57 @@
         "issue": "Paying $0.00/mo for 1 active Mixed user",
         "action": "Select the most suitable option below.",
         "purpose": "Mixed",
-        "baselineScore": 33,
-        "baselineRank": 71,
-        "monthlySavings": -20,
+        "baselineScore": 40,
+        "baselineRank": 51,
+        "monthlySavings": -11.25,
         "isAlreadyOptimized": false,
         "alreadyOptimized": false,
         "statusText": "",
         "apiOption": {
           "_id": "rec_api_6",
-          "cost": 22.5,
-          "savings": -22.5,
-          "name": "Claude Fable 5.2 (Max, Default Fallback)",
-          "modelId": "anthropic/claude-fable-5-2",
+          "cost": 11.25,
+          "savings": -11.25,
+          "name": "Claude Opus 5.6 (Max, Default Fallback)",
+          "modelId": "anthropic/claude-opus-5-6",
           "performance_score": 65,
           "category_rank": 1,
-          "action": "Adopt direct API keys with dedicated SLAs using Claude Fable 5.2 (Max, Default Fallback).",
+          "action": "Adopt direct API keys with dedicated SLAs using Claude Opus 5.6 (Max, Default Fallback).",
           "statusText": "",
           "isAlreadyOptimized": false,
           "alreadyOptimized": false,
-          "limits": "Pay-as-you-go rates: $8.00/1M input, $40.00/1M output. Context: 1M.",
+          "limits": "Pay-as-you-go rates: $4.00/1M input, $20.00/1M output. Context: 1M.",
           "includedModels": [
-            "Claude Fable 5.2 (Max, Default Fallback)"
+            "Claude Opus 5.6 (Max, Default Fallback)"
           ],
-          "recommendedModel": "Claude Fable 5.2 (Max, Default Fallback)",
+          "recommendedModel": "Claude Opus 5.6 (Max, Default Fallback)",
           "recommendedProvider": "Anthropic",
-          "inputCostPerM": 8,
-          "outputCostPerM": 40,
+          "inputCostPerM": 4,
+          "outputCostPerM": 20,
           "defaultInputTokens": 1250000,
           "defaultOutputTokens": 312500
         },
         "subscriptionOption": {
           "_id": "rec_sub_6",
-          "planName": "Claude Pro",
+          "planName": "Claude Enterprise",
           "cost": 20,
           "savings": -20,
-          "limits": "More usage than Free plan. Access to unlimited projects.",
+          "limits": "For large businesses operating at scale. Seat price + usage at API rates. $20/seat. Usage cost scales with model and task. Includes admin spend limits, role-based access control, SCIM, audit logs, compliance API, network-level access control, and HIPAA compliance.",
           "includedModels": [
-            "Claude Code - Claude Fable 5.2 (xhigh)",
-            "Claude Code - Claude Sonnet 5.5 (max)",
-            "Claude Code - Claude Fable 5.1 (max)",
-            "Claude Sonnet 5 (Max)"
+            "Claude Code - GPT-6 Luna (max)",
+            "Perplexity CLI - Gemini 4 Carbon (high) + Claude Opus 5.5 critic (max)",
+            "Claude Code - Claude Opus 5.6 (max)",
+            "Claude Code - Claude Opus 5.5 (max)"
           ],
-          "modelId": "anthropic/claude-code-claude-fable-5-2-xhigh",
-          "topModelId": "anthropic/claude-code-claude-fable-5-2-xhigh",
-          "topModelName": "Claude Code - Claude Fable 5.2 (xhigh)",
+          "modelId": "anthropic/claude-code-claude-opus-5-6-max",
+          "topModelId": "anthropic/claude-code-claude-opus-5-6-max",
+          "topModelName": "Claude Code - Claude Opus 5.6 (max)",
           "performance_score": 65,
           "category_rank": 1,
-          "action": "Migrate to the Claude Pro subscription.",
+          "action": "Migrate to the Claude Enterprise subscription.",
           "statusText": "",
           "alreadyOptimized": false,
           "isAlreadyOptimized": false,
-          "recommendedModel": "Claude Pro",
+          "recommendedModel": "Claude Enterprise",
           "recommendedProvider": "Anthropic"
         },
         "originalAlloc": {
@@ -676,9 +674,9 @@
           "currentCost": 0,
           "modelId": "",
           "provider": "DeepSeek",
-          "modelName": "DeepSeek Harness - DeepSeek V4.1 Flash 1017 (max)",
-          "performance_score": 33,
-          "category_rank": 71
+          "modelName": "DSH - DeepSeek V4.1 Flash 1214 (max)",
+          "performance_score": 40,
+          "category_rank": 51
         }
       }
     ]

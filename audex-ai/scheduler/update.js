@@ -23,26 +23,39 @@ async function runAudexPipeline() {
     console.log('\n--- Phase 2: Generating 30 Category Rank Files ---');
     const totalRankFiles = await generateAllRankFiles(scrapedModels, scrapedModels?.livebenchModels);
 
-    // Phase 3: Synchronize raw_data.json & Local Database
+    // Phase 3: Synchronize raw_data.json & Local Database (skip duplicate tier sync since Phase 4 runs it)
     console.log('\n--- Phase 3: Generating raw_data.json & Local Database Sync ---');
-    await syncArtificialAnalysis(scrapedModels);
+    await syncArtificialAnalysis(scrapedModels, { skipSubscriptionSync: true });
 
     // Phase 4: Synchronize subscription_tiers.json & SaaS Plans
     console.log('\n--- Phase 4: Auto-syncing Subscription Tiers & SaaS Plans ---');
     await syncSubscriptionTiers(scrapedModels);
 
-    // Phase 5: Synchronize and Auto-update Canonical Sample Audit Report with Latest Released Models
+    // Phase 5: Synchronize and Auto-update Canonical Sample Audit Report (non-fatal if it fails)
     console.log('\n--- Phase 5: Auto-updating Daily Canonical Sample Report with Latest Models ---');
-    const sampleReport = await generateSampleReport({ log: false });
+    let sampleReport = null;
+    try {
+      sampleReport = await generateSampleReport({ log: false });
+    } catch (sampleErr) {
+      console.warn('⚠️ Sample report auto-update warning (non-fatal):', sampleErr.message);
+    }
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+    const newestModels = scrapedModels
+      .filter(m => m && (m.releaseDate || m.release_date))
+      .sort((a, b) => new Date(b.releaseDate || b.release_date) - new Date(a.releaseDate || a.release_date))
+      .slice(0, 5)
+      .map(m => ({ name: m.name, release_date: m.releaseDate || m.release_date }));
+
     console.log('\n====================================================');
     console.log(`🎉 Audex AI Pipeline completed successfully in ${elapsed}s!`);
     console.log(`📊 Models Scraped & Processed: ${scrapedModels.length}`);
     console.log(`📐 LiveBench Math Models: ${(scrapedModels?.livebenchModels || []).length}`);
     console.log(`💾 Rank Files Updated in backend/data/rank/: ${totalRankFiles}`);
     console.log(`💳 Subscription Tiers Synchronized: Active`);
-    console.log(`📄 Daily Sample Report Updated: ${sampleReport.createdAt} ($${sampleReport.savings?.totalMonthly}/mo savings across ${sampleReport.savings?.recommendations?.length || 0} allocations)`);
+    if (sampleReport) {
+      console.log(`📄 Daily Sample Report Updated: ${sampleReport.createdAt} ($${sampleReport.savings?.totalMonthly}/mo savings across ${sampleReport.savings?.recommendations?.length || 0} allocations)`);
+    }
     console.log('====================================================\n');
 
     return {
@@ -50,9 +63,10 @@ async function runAudexPipeline() {
       modelsProcessed: scrapedModels.length,
       livebenchModelsProcessed: (scrapedModels?.livebenchModels || []).length,
       rankFilesUpdated: totalRankFiles,
-      sampleReportUpdated: true,
-      sampleReportTimestamp: sampleReport.createdAt,
-      sampleReportSavings: sampleReport.savings?.totalMonthly,
+      newestModels,
+      sampleReportUpdated: !!sampleReport,
+      sampleReportTimestamp: sampleReport?.createdAt || null,
+      sampleReportSavings: sampleReport?.savings?.totalMonthly ?? null,
       elapsedSeconds: elapsed
     };
   } catch (error) {

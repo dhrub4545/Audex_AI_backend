@@ -420,11 +420,23 @@ async function generateAllRankFiles(inputModels = null, inputLivebenchModels = n
     };
   });
 
-  let filesCount = 0;
   const rankDir = path.join(__dirname, '../../data/rank');
   if (!fs.existsSync(rankDir)) {
     fs.mkdirSync(rankDir, { recursive: true });
   }
+
+  const CATEGORY_ALIASES = {
+    instruction: 'instruction-following',
+    math: 'industry-mathematical',
+    medical: 'industry-medicine-and-healthcare',
+    legal: 'industry-legal-and-government',
+    scientific: 'industry-life-and-physical-and-social-science',
+    finance: 'industry-business-and-management-and-financial-operations',
+    coding: 'industry-software-and-it-services',
+    writing: 'industry-writing-and-literature-and-language'
+  };
+
+  const pendingSaves = [];
 
   for (const catName of ALL_30_CATEGORIES) {
     // Math category: Strictly driven by authoritative LiveBench AI Mathematics Benchmark
@@ -433,18 +445,8 @@ async function generateAllRankFiles(inputModels = null, inputLivebenchModels = n
         ...m,
         rank: idx + 1
       }));
-
-      await saveRankCategory('math', rankedList);
-      const localFilePath = path.join(rankDir, 'math.json');
-      try {
-        fs.writeFileSync(localFilePath, JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
-      filesCount++;
-
-      await saveRankCategory('industry-mathematical', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'industry-mathematical.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
+      pendingSaves.push({ catName: 'math', rankedList });
+      pendingSaves.push({ catName: 'industry-mathematical', rankedList, isAlias: true });
       continue;
     }
 
@@ -513,57 +515,22 @@ async function generateAllRankFiles(inputModels = null, inputLivebenchModels = n
       rank: idx + 1
     }));
 
-    await saveRankCategory(catName, rankedList);
-    const localFilePath = path.join(rankDir, `${catName}.json`);
-    try {
-      fs.writeFileSync(localFilePath, JSON.stringify(rankedList, null, 2), 'utf8');
-    } catch (_) {}
-    filesCount++;
-
-    // Mirror aliases and industry categories so all backend callers seamlessly receive updated rankings
-    if (catName === 'instruction') {
-      await saveRankCategory('instruction-following', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'instruction-following.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
-    } else if (catName === 'math') {
-      await saveRankCategory('industry-mathematical', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'industry-mathematical.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
-    } else if (catName === 'medical') {
-      await saveRankCategory('industry-medicine-and-healthcare', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'industry-medicine-and-healthcare.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
-    } else if (catName === 'legal') {
-      await saveRankCategory('industry-legal-and-government', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'industry-legal-and-government.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
-    } else if (catName === 'scientific') {
-      await saveRankCategory('industry-life-and-physical-and-social-science', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'industry-life-and-physical-and-social-science.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
-    } else if (catName === 'finance') {
-      await saveRankCategory('industry-business-and-management-and-financial-operations', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'industry-business-and-management-and-financial-operations.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
-    } else if (catName === 'coding') {
-      await saveRankCategory('industry-software-and-it-services', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'industry-software-and-it-services.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
-    } else if (catName === 'writing') {
-      await saveRankCategory('industry-writing-and-literature-and-language', rankedList);
-      try {
-        fs.writeFileSync(path.join(rankDir, 'industry-writing-and-literature-and-language.json'), JSON.stringify(rankedList, null, 2), 'utf8');
-      } catch (_) {}
+    pendingSaves.push({ catName, rankedList });
+    if (CATEGORY_ALIASES[catName]) {
+      pendingSaves.push({ catName: CATEGORY_ALIASES[catName], rankedList, isAlias: true });
     }
   }
 
+  // Persist category rank files in bounded parallel batches (dramatically faster under serverless timeouts)
+  const SAVE_BATCH_SIZE = 8;
+  for (let i = 0; i < pendingSaves.length; i += SAVE_BATCH_SIZE) {
+    const batch = pendingSaves.slice(i, i + SAVE_BATCH_SIZE);
+    await Promise.all(batch.map(async ({ catName, rankedList }) => {
+      await saveRankCategory(catName, rankedList);
+    }));
+  }
+
+  const filesCount = pendingSaves.filter(s => !s.isAlias).length;
   console.log(`🎉 Audex AI Rank File Generator: Successfully generated all ${filesCount} category rank files with verified actual data!`);
   return filesCount;
 }

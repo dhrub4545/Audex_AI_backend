@@ -98,7 +98,7 @@ async function scrapeCodingAgentsData() {
       }
     };
 
-    const scriptRegex = /<script>([\s\S]*?)<\/script>/gi;
+    const scriptRegex = /<script[^>]*>([\s\S]*?)<\/script>/gi;
     let match;
     while ((match = scriptRegex.exec(html)) !== null) {
       const code = match[1];
@@ -398,7 +398,7 @@ async function scrapeArtificialAnalysis() {
       }
     };
 
-    const scriptRegex = /<script>([\s\S]*?)<\/script>/gi;
+    const scriptRegex = /<script[^>]*>([\s\S]*?)<\/script>/gi;
     let match;
     while ((match = scriptRegex.exec(html)) !== null) {
       const code = match[1];
@@ -411,22 +411,51 @@ async function scrapeArtificialAnalysis() {
 
     const fullStream = chunks.join('');
 
-    // Search for manifest configuration with path ending in .txt
+    // Search for all manifest configurations with path starting with /data/
     const manifestRegex = /"manifest"\s*:\s*\{\s*"path"\s*:\s*"([^"]+)"\s*,\s*"key"\s*:\s*"([^"]+)"\s*\}/g;
     let manifestMatch;
-    let mainManifest = null;
+    const candidateManifests = [];
+    const seenPaths = new Set();
 
     while ((manifestMatch = manifestRegex.exec(fullStream)) !== null) {
       const pathVal = manifestMatch[1];
       const keyVal = manifestMatch[2];
-      if (pathVal.startsWith('/data/')) {
-        mainManifest = { path: pathVal, key: keyVal };
+      if (pathVal.startsWith('/data/') && !seenPaths.has(pathVal)) {
+        seenPaths.add(pathVal);
+        candidateManifests.push({ path: pathVal, key: keyVal });
       }
     }
 
-    if (mainManifest) {
-      console.log(`🔑 Found live manifest path: ${mainManifest.path}`);
-      mainModels = await decryptManifest(mainManifest);
+    if (candidateManifests.length > 0) {
+      // Decrypt candidates and pick the model benchmark dataset (not host-only pricing rows)
+      let fallbackDataset = [];
+      for (const candidate of candidateManifests) {
+        try {
+          console.log(`🔑 Checking live manifest path: ${candidate.path}`);
+          const parsed = await decryptManifest(candidate);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const sample = parsed.slice(0, 15);
+            const hasModelFields = sample.some(
+              item => item && (
+                item.intelligenceIndex !== undefined ||
+                item.releaseDate !== undefined ||
+                item.creator !== undefined
+              )
+            );
+            if (hasModelFields) {
+              console.log(`✅ Selected live models manifest: ${candidate.path} (${parsed.length} models)`);
+              mainModels = parsed;
+              break;
+            }
+            if (fallbackDataset.length === 0) fallbackDataset = parsed;
+          }
+        } catch (mErr) {
+          console.warn(`⚠️ Failed to decrypt manifest ${candidate.path}:`, mErr.message);
+        }
+      }
+      if (mainModels.length === 0 && fallbackDataset.length > 0) {
+        mainModels = fallbackDataset;
+      }
     }
   } catch (err) {
     console.error('⚠️ Live web scraping warning:', err.message);
