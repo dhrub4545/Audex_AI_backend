@@ -2527,13 +2527,11 @@ const handleCronSync = async (req, res) => {
     lastAutoSyncAt = Date.now();
     lastAutoSyncAttemptAt = Date.now();
     await invalidateAllMarketCaches();
-    const freshRaw = await getRawData();
-    if (freshRaw) syncInMemoryRawData(freshRaw);
     res.json({
       success: true,
-      fetched_at: freshRaw?.fetched_at_utc || new Date().toISOString(),
-      llmsCount: freshRaw?.sources?.llms?.data?.length || 0,
-      overallCount: freshRaw?.categories?.overall?.length || 0,
+      fetched_at: result?.fetched_at || new Date().toISOString(),
+      llmsCount: result?.modelsProcessed || 0,
+      overallCount: result?.overallCount || 0,
       result
     });
   } catch (err) {

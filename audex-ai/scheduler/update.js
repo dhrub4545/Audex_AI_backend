@@ -19,13 +19,17 @@ async function runAudexPipeline() {
     console.log('\n--- Phase 1: Scraping Benchmark Data (Artificial Analysis & LiveBench AI) ---');
     const scrapedModels = await runAllCollectors();
 
-    // Phase 2: Category Scoring & Rank File Generation
+    // Phase 2: Category Scoring & Rank File Generation (keep generated lists in memory for Phase 3)
     console.log('\n--- Phase 2: Generating 30 Category Rank Files ---');
-    const totalRankFiles = await generateAllRankFiles(scrapedModels, scrapedModels?.livebenchModels);
+    const generatedCategories = {};
+    const totalRankFiles = await generateAllRankFiles(scrapedModels, scrapedModels?.livebenchModels, generatedCategories);
 
     // Phase 3: Synchronize raw_data.json & Local Database (skip duplicate tier sync since Phase 4 runs it)
     console.log('\n--- Phase 3: Generating raw_data.json & Local Database Sync ---');
-    await syncArtificialAnalysis(scrapedModels, { skipSubscriptionSync: true });
+    const syncedModels = await syncArtificialAnalysis(scrapedModels, {
+      skipSubscriptionSync: true,
+      preloadedCategories: generatedCategories
+    });
 
     // Phase 4: Synchronize subscription_tiers.json & SaaS Plans
     console.log('\n--- Phase 4: Auto-syncing Subscription Tiers & SaaS Plans ---');
@@ -41,6 +45,8 @@ async function runAudexPipeline() {
     }
 
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+    const fetchedAt = new Date().toISOString();
+    const overallCount = Array.isArray(generatedCategories.overall) ? generatedCategories.overall.length : 0;
     const newestModels = scrapedModels
       .filter(m => m && (m.releaseDate || m.release_date))
       .sort((a, b) => new Date(b.releaseDate || b.release_date) - new Date(a.releaseDate || a.release_date))
@@ -60,7 +66,9 @@ async function runAudexPipeline() {
 
     return {
       success: true,
-      modelsProcessed: scrapedModels.length,
+      fetched_at: fetchedAt,
+      modelsProcessed: Array.isArray(syncedModels) ? syncedModels.length : scrapedModels.length,
+      overallCount,
       livebenchModelsProcessed: (scrapedModels?.livebenchModels || []).length,
       rankFilesUpdated: totalRankFiles,
       newestModels,

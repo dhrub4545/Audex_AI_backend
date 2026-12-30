@@ -67,7 +67,7 @@ function normalizeModelId(creator, slug) {
  * @param {Array<Object>} [inputModels] Scraped models list
  * @returns {Promise<number>} Number of rank files written
  */
-async function generateAllRankFiles(inputModels = null, inputLivebenchModels = null) {
+async function generateAllRankFiles(inputModels = null, inputLivebenchModels = null, outCategories = null) {
   console.log('📊 Audex AI Rank File Generator: Building category rank files from Artificial Analysis data...');
 
   let modelsList = inputModels;
@@ -521,8 +521,15 @@ async function generateAllRankFiles(inputModels = null, inputLivebenchModels = n
     }
   }
 
+  // Populate optional in-memory map so Phase 3 doesn't have to re-read from MongoDB
+  if (outCategories && typeof outCategories === 'object') {
+    for (const { catName, rankedList } of pendingSaves) {
+      outCategories[catName] = rankedList;
+    }
+  }
+
   // Persist category rank files in bounded parallel batches (dramatically faster under serverless timeouts)
-  const SAVE_BATCH_SIZE = 8;
+  const SAVE_BATCH_SIZE = 16;
   for (let i = 0; i < pendingSaves.length; i += SAVE_BATCH_SIZE) {
     const batch = pendingSaves.slice(i, i + SAVE_BATCH_SIZE);
     await Promise.all(batch.map(async ({ catName, rankedList }) => {

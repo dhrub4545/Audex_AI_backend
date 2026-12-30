@@ -6,7 +6,7 @@ const { saveRawData, getRankCategory } = require('./rankStorage');
 const { ALL_30_CATEGORIES, normalizeModelId, normalizeCreatorSlug } = require('../audex-ai/algorithms/overall_score');
 
 async function syncArtificialAnalysis(scrapedModels = null, options = {}) {
-  const { skipSubscriptionSync = false } = options || {};
+  const { skipSubscriptionSync = false, preloadedCategories = null } = options || {};
   console.log('🔄 Local Data Sync: Synchronizing Artificial Analysis models & updating raw_data.json...');
 
   // If scrapedModels is not passed, attempt to fetch live from Artificial Analysis scraper
@@ -38,11 +38,15 @@ async function syncArtificialAnalysis(scrapedModels = null, options = {}) {
   ]);
 
   const categoryNamesList = Array.from(categoryNamesToLoad);
-  const LOAD_BATCH_SIZE = 10;
+  const LOAD_BATCH_SIZE = 16;
   for (let i = 0; i < categoryNamesList.length; i += LOAD_BATCH_SIZE) {
     const batch = categoryNamesList.slice(i, i + LOAD_BATCH_SIZE);
     const results = await Promise.all(batch.map(async (categoryName) => {
       try {
+        // Reuse in-memory ranked lists generated in Phase 2 to avoid redundant MongoDB round trips
+        if (preloadedCategories && Array.isArray(preloadedCategories[categoryName]) && preloadedCategories[categoryName].length > 0) {
+          return { categoryName, data: preloadedCategories[categoryName] };
+        }
         const data = await getRankCategory(categoryName);
         return { categoryName, data };
       } catch (err) {
